@@ -116,6 +116,18 @@ jobs:
           if [ ! -d "android" ]; then npx cap add android; fi
           npx cap sync android
 
+      - name: Generate Android App Icons
+        run: |
+          mkdir -p resources
+          if [ ! -f "resources/icon.png" ] && [ -f "www/icon-512.png" ]; then
+            cp www/icon-512.png resources/icon.png
+          fi
+          if [ -f "resources/icon.png" ]; then
+            npx --yes @capacitor/assets@3.0.5 generate --android --iconBackgroundColor "#0b0d10" --iconBackgroundColorDark "#0b0d10" --splashBackgroundColor "#0b0d10"
+          else
+            echo "No resources/icon.png or www/icon-512.png found, keeping default icon."
+          fi
+
       - name: Build Debug APK
         working-directory: android
         run: |
