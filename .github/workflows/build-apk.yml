@@ -36,6 +36,19 @@ jobs:
       - name: Bundle Offline Assets (Tailwind, Lucide, jsPDF, JSZip)
         run: |
           mkdir -p www/vendor
+          cat << 'EOF' > tailwind-input.css
+          @tailwind base;
+          @tailwind components;
+          @tailwind utilities;
+          EOF
+          cat << 'EOF' > tailwind.config.js
+          module.exports = {
+            content: ["./www/index.html"],
+            darkMode: ["class", '[data-theme="dark"]'],
+            theme: { extend: {} },
+            plugins: []
+          };
+          EOF
           curl -fsSL "https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" -o www/vendor/lucide.min.js
           curl -fsSL "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" -o www/vendor/jspdf.umd.min.js
           curl -fsSL "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" -o www/vendor/jszip.min.js
