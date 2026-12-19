@@ -33,6 +33,46 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Ensure Project Config Files Exist
+        run: |
+          mkdir -p www
+          if [ ! -f "www/index.html" ]; then
+            if [ -f "index.html" ]; then cp index.html www/index.html
+            elif [ -f "sakusha.html" ]; then cp sakusha.html www/index.html
+            else
+              echo "ERROR: Neither www/index.html, index.html, nor sakusha.html found!"
+              ls -la
+              exit 1
+            fi
+          fi
+          if [ ! -f "package.json" ]; then
+            cat << 'EOF' > package.json
+          {
+            "name": "sakusha-app",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/core": "^6.1.2",
+              "@capacitor/android": "^6.1.2"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^6.1.2"
+            }
+          }
+          EOF
+          fi
+          if [ ! -f "capacitor.config.json" ]; then
+            cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.priyanshuraj.sakusha",
+            "appName": "SAKUSHA",
+            "webDir": "www",
+            "server": { "androidScheme": "https" },
+            "android": { "allowMixedContent": true, "backgroundColor": "#0b0d10" }
+          }
+          EOF
+          fi
+
       - name: Bundle Offline Assets (Tailwind, Lucide, jsPDF, JSZip)
         run: |
           mkdir -p www/vendor
