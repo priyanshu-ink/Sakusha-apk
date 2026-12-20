@@ -209,11 +209,34 @@ jobs:
               print(f"Updated {out} ({sz}px)")
           PY
 
+      - name: Use Fixed Keystore & Auto Version
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/sakusha.jks"
+          python3 - << 'PY'
+          import os, re
+          build_num = os.environ.get("BUILD_NUMBER", "1")
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r", encoding="utf-8") as f:
+              text = f.read()
+          text = re.sub(r'versionCode\s+\d+', f'versionCode {build_num}', text)
+          text = re.sub(r'versionName\s+"[^"]*"', f'versionName "1.{build_num}"', text)
+          with open(gradle_path, "w", encoding="utf-8") as f:
+              f.write(text)
+          print(f"Updated {gradle_path} to versionCode={build_num}, versionName=1.{build_num}")
+          PY
+
       - name: Build Debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/sakusha.jks" \
+            -Pandroid.injected.signing.store.password="${{ secrets.KEYSTORE_PASS }}" \
+            -Pandroid.injected.signing.key.alias="${{ secrets.KEY_ALIAS }}" \
+            -Pandroid.injected.signing.key.password="${{ secrets.KEY_PASS }}"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
