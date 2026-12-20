@@ -53,7 +53,8 @@ jobs:
             "private": true,
             "dependencies": {
               "@capacitor/core": "^6.1.2",
-              "@capacitor/android": "^6.1.2"
+              "@capacitor/android": "^6.1.2",
+              "@capacitor/filesystem": "^6.0.0"
             },
             "devDependencies": {
               "@capacitor/cli": "^6.1.2"
@@ -115,6 +116,30 @@ jobs:
         run: |
           if [ ! -d "android" ]; then npx cap add android; fi
           npx cap sync android
+
+      - name: Add Android Storage Permissions
+        run: |
+          python3 - << 'PY'
+          manifest = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest, "r", encoding="utf-8") as f:
+              xml = f.read()
+          perms = [
+              ("android.permission.READ_EXTERNAL_STORAGE", '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />'),
+              ("android.permission.WRITE_EXTERNAL_STORAGE", '    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />'),
+          ]
+          to_add = [line for name, line in perms if name not in xml]
+          if to_add:
+              block = "\n".join(to_add) + "\n\n"
+              if "    <application" in xml:
+                  xml = xml.replace("    <application", block + "    <application", 1)
+              else:
+                  xml = xml.replace("<application", "\n".join(line.strip() for line in to_add) + "\n<application", 1)
+              with open(manifest, "w", encoding="utf-8") as f:
+                  f.write(xml)
+              print("Added storage permissions to", manifest)
+          else:
+              print("Storage permissions already present in", manifest)
+          PY
 
       - name: Generate Android App Icons
         run: |
