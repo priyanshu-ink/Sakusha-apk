@@ -201,6 +201,135 @@ jobs:
                   print("file_paths.xml already has external-path and cache-path")
           PY
 
+      - name: Add NativePrint Plugin & Register in MainActivity
+        run: |
+          python3 - << 'PY'
+          import glob, os, re
+
+          matches = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
+          if not matches:
+              raise RuntimeError("Could not find MainActivity.java under android/app/src/main/java/")
+          main_path = matches[0]
+          main_dir = os.path.dirname(main_path)
+
+          with open(main_path, "r", encoding="utf-8") as f:
+              main_src = f.read()
+
+          pkg_match = re.search(r"^\s*(package\s+[\w.]+;)", main_src, re.MULTILINE)
+          if not pkg_match:
+              raise RuntimeError("Could not find package declaration in " + main_path)
+          pkg_line = pkg_match.group(1)
+
+          plugin_template = '''__PACKAGE_LINE__
+
+          import android.content.Context;
+          import android.print.PrintAttributes;
+          import android.print.PrintDocumentAdapter;
+          import android.print.PrintManager;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          @CapacitorPlugin(name = "NativePrint")
+          public class PrintPlugin extends Plugin {
+              private WebView printWebView;
+
+              @PluginMethod
+              public void printHtml(PluginCall call) {
+                  String html = call.getString("html", "");
+                  String title = call.getString("title", "Document");
+                  if (html == null || html.isEmpty()) {
+                      call.reject("Empty HTML");
+                      return;
+                  }
+
+                  getActivity().runOnUiThread(() -> {
+                      printWebView = new WebView(getContext());
+                      printWebView.getSettings().setJavaScriptEnabled(true);
+                      printWebView.setWebViewClient(new WebViewClient() {
+                          @Override
+                          public void onPageFinished(WebView view, String url) {
+                              PrintManager pm = (PrintManager) getActivity()
+                                  .getSystemService(Context.PRINT_SERVICE);
+                              PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(title);
+                              pm.print(title, adapter, new PrintAttributes.Builder().build());
+                              call.resolve();
+                          }
+                      });
+                      printWebView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+                  });
+              }
+          }
+          '''
+          import textwrap
+          plugin_src = textwrap.dedent(plugin_template).replace("__PACKAGE_LINE__", pkg_line)
+          plugin_path = os.path.join(main_dir, "PrintPlugin.java")
+          with open(plugin_path, "w", encoding="utf-8") as f:
+              f.write(plugin_src)
+          print("Wrote", plugin_path, "with", pkg_line)
+
+          changed = False
+          if "import android.os.Bundle;" not in main_src:
+              main_src = re.sub(
+                  r"(^\s*package\s+[\w.]+;)",
+                  r"\1\n\nimport android.os.Bundle;",
+                  main_src,
+                  count=1,
+                  flags=re.MULTILINE,
+              )
+              changed = True
+
+          if "registerPlugin(PrintPlugin.class);" not in main_src:
+              if re.search(r"super\.onCreate\s*\(\s*savedInstanceState\s*\)\s*;", main_src):
+                  main_src = re.sub(
+                      r"([ \t]*)(super\.onCreate\s*\(\s*savedInstanceState\s*\)\s*;)",
+                      r"\1registerPlugin(PrintPlugin.class);\n\1\2",
+                      main_src,
+                      count=1,
+                  )
+                  changed = True
+              elif re.search(r"class\s+MainActivity\s+extends\s+BridgeActivity\s*\{\s*\}", main_src):
+                  main_src = re.sub(
+                      r"class\s+MainActivity\s+extends\s+BridgeActivity\s*\{\s*\}",
+                      (
+                          "class MainActivity extends BridgeActivity {\n"
+                          "    @Override\n"
+                          "    public void onCreate(Bundle savedInstanceState) {\n"
+                          "        registerPlugin(PrintPlugin.class);\n"
+                          "        super.onCreate(savedInstanceState);\n"
+                          "    }\n"
+                          "}"
+                      ),
+                      main_src,
+                      count=1,
+                  )
+                  changed = True
+              else:
+                  class_open = re.search(r"class\s+MainActivity\s+extends\s+BridgeActivity\s*\{", main_src)
+                  if not class_open:
+                      raise RuntimeError("Could not patch MainActivity.java: unexpected class structure")
+                  idx = class_open.end()
+                  inject = (
+                      "\n    @Override\n"
+                      "    public void onCreate(Bundle savedInstanceState) {\n"
+                      "        registerPlugin(PrintPlugin.class);\n"
+                      "        super.onCreate(savedInstanceState);\n"
+                      "    }\n"
+                  )
+                  main_src = main_src[:idx] + inject + main_src[idx:]
+                  changed = True
+
+          if changed:
+              with open(main_path, "w", encoding="utf-8") as f:
+                  f.write(main_src)
+              print("Updated", main_path)
+          else:
+              print("MainActivity.java already registers PrintPlugin")
+          PY
+
       - name: Generate Android App Icons
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin
