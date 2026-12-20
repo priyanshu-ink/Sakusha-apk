@@ -54,7 +54,8 @@ jobs:
             "dependencies": {
               "@capacitor/core": "^6.1.2",
               "@capacitor/android": "^6.1.2",
-              "@capacitor/filesystem": "^6.0.0"
+              "@capacitor/filesystem": "^6.0.0",
+              "@capacitor/share": "^6.0.0"
             },
             "devDependencies": {
               "@capacitor/cli": "^6.1.2"
@@ -117,12 +118,16 @@ jobs:
           if [ ! -d "android" ]; then npx cap add android; fi
           npx cap sync android
 
-      - name: Add Android Storage Permissions
+      - name: Configure Android Permissions, FileProvider & File Paths
         run: |
           python3 - << 'PY'
+          import os
+
           manifest = "android/app/src/main/AndroidManifest.xml"
           with open(manifest, "r", encoding="utf-8") as f:
               xml = f.read()
+
+          changed = False
           perms = [
               ("android.permission.READ_EXTERNAL_STORAGE", '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />'),
               ("android.permission.WRITE_EXTERNAL_STORAGE", '    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />'),
@@ -134,11 +139,66 @@ jobs:
                   xml = xml.replace("    <application", block + "    <application", 1)
               else:
                   xml = xml.replace("<application", "\n".join(line.strip() for line in to_add) + "\n<application", 1)
-              with open(manifest, "w", encoding="utf-8") as f:
-                  f.write(xml)
+              changed = True
               print("Added storage permissions to", manifest)
           else:
               print("Storage permissions already present in", manifest)
+
+          if "androidx.core.content.FileProvider" not in xml:
+              provider = (
+                  '        <provider\n'
+                  '            android:name="androidx.core.content.FileProvider"\n'
+                  '            android:authorities="${applicationId}.fileprovider"\n'
+                  '            android:exported="false"\n'
+                  '            android:grantUriPermissions="true">\n'
+                  '            <meta-data\n'
+                  '                android:name="android.support.FILE_PROVIDER_PATHS"\n'
+                  '                android:resource="@xml/file_paths" />\n'
+                  '        </provider>\n'
+              )
+              if "</application>" in xml:
+                  xml = xml.replace("</application>", provider + "    </application>", 1)
+                  changed = True
+                  print("Added FileProvider to", manifest)
+              else:
+                  raise RuntimeError("Could not find </application> in " + manifest)
+          else:
+              print("FileProvider already present in", manifest)
+
+          if changed:
+              with open(manifest, "w", encoding="utf-8") as f:
+                  f.write(xml)
+
+          fp_path = "android/app/src/main/res/xml/file_paths.xml"
+          os.makedirs(os.path.dirname(fp_path), exist_ok=True)
+          if not os.path.exists(fp_path):
+              with open(fp_path, "w", encoding="utf-8") as f:
+                  f.write(
+                      '<?xml version="1.0" encoding="utf-8"?>\n'
+                      '<paths xmlns:android="http://schemas.android.com/apk/res/android">\n'
+                      '    <external-path name="my_images" path="." />\n'
+                      '    <cache-path name="my_cache_images" path="." />\n'
+                      '</paths>\n'
+                  )
+              print("Created", fp_path)
+          else:
+              with open(fp_path, "r", encoding="utf-8") as f:
+                  fp_xml = f.read()
+              add_paths = []
+              if "<external-path" not in fp_xml:
+                  add_paths.append('    <external-path name="my_images" path="." />')
+              if "<cache-path" not in fp_xml:
+                  add_paths.append('    <cache-path name="my_cache_images" path="." />')
+              if add_paths:
+                  if "</paths>" in fp_xml:
+                      fp_xml = fp_xml.replace("</paths>", "\n".join(add_paths) + "\n</paths>", 1)
+                      with open(fp_path, "w", encoding="utf-8") as f:
+                          f.write(fp_xml)
+                      print("Updated", fp_path, "with missing paths")
+                  else:
+                      raise RuntimeError("Could not find </paths> in " + fp_path)
+              else:
+                  print("file_paths.xml already has external-path and cache-path")
           PY
 
       - name: Generate Android App Icons
