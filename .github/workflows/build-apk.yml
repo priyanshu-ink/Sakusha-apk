@@ -330,6 +330,115 @@ jobs:
               print("MainActivity.java already registers PrintPlugin")
           PY
 
+      - name: Add NativePdfPlugin & PdfPrint & Register in MainActivity
+        run: |
+          python3 - << 'PY'
+          import glob, os, re
+
+          matches = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
+          if not matches:
+              raise RuntimeError("Could not find MainActivity.java under android/app/src/main/java/")
+          main_path = matches[0]
+          main_dir = os.path.dirname(main_path)
+
+          with open(main_path, "r", encoding="utf-8") as f:
+              main_src = f.read()
+
+          pkg_match = re.search(r"^\s*(package\s+[\w.]+;)", main_src, re.MULTILINE)
+          if not pkg_match:
+              raise RuntimeError("Could not find package declaration in " + main_path)
+          pkg_line = pkg_match.group(1)
+
+          # 1. Copy PdfPrint.java into android/print/ preserving package android.print;
+          pdf_print_src_path = "native-android/PdfPrint.java"
+          if not os.path.exists(pdf_print_src_path):
+              raise RuntimeError(f"Missing {pdf_print_src_path}")
+          with open(pdf_print_src_path, "r", encoding="utf-8") as f:
+              pdf_print_src = f.read()
+          if not re.search(r"^\s*package\s+android\.print\s*;", pdf_print_src, re.MULTILINE):
+              raise RuntimeError("PdfPrint.java must keep 'package android.print;' for package-private callbacks")
+          pdf_print_dst_dir = "android/app/src/main/java/android/print"
+          os.makedirs(pdf_print_dst_dir, exist_ok=True)
+          pdf_print_dst_path = os.path.join(pdf_print_dst_dir, "PdfPrint.java")
+          with open(pdf_print_dst_path, "w", encoding="utf-8") as f:
+              f.write(pdf_print_src)
+          print(f"Copied {pdf_print_src_path} -> {pdf_print_dst_path} (package android.print;)")
+
+          # 2. Copy NativePdfPlugin.java next to MainActivity.java, synced to its package line
+          plugin_src_path = "native-android/NativePdfPlugin.java"
+          if not os.path.exists(plugin_src_path):
+              raise RuntimeError(f"Missing {plugin_src_path}")
+          with open(plugin_src_path, "r", encoding="utf-8") as f:
+              plugin_src = f.read()
+          if re.search(r"^\s*package\s+[\w.]+;", plugin_src, re.MULTILINE):
+              plugin_src = re.sub(r"^\s*package\s+[\w.]+;", pkg_line, plugin_src, count=1, flags=re.MULTILINE)
+          else:
+              plugin_src = pkg_line + "\n\n" + plugin_src
+          plugin_dst_path = os.path.join(main_dir, "NativePdfPlugin.java")
+          with open(plugin_dst_path, "w", encoding="utf-8") as f:
+              f.write(plugin_src)
+          print(f"Copied {plugin_src_path} -> {plugin_dst_path} ({pkg_line})")
+
+          # 3. Register NativePdfPlugin in MainActivity.java before super.onCreate(savedInstanceState);
+          changed = False
+          if "import android.os.Bundle;" not in main_src:
+              main_src = re.sub(
+                  r"(^\s*package\s+[\w.]+;)",
+                  r"\1\n\nimport android.os.Bundle;",
+                  main_src,
+                  count=1,
+                  flags=re.MULTILINE,
+              )
+              changed = True
+
+          if "registerPlugin(NativePdfPlugin.class);" not in main_src:
+              if re.search(r"super\.onCreate\s*\(\s*savedInstanceState\s*\)\s*;", main_src):
+                  main_src = re.sub(
+                      r"([ \t]*)(super\.onCreate\s*\(\s*savedInstanceState\s*\)\s*;)",
+                      r"\1registerPlugin(NativePdfPlugin.class);\n\1\2",
+                      main_src,
+                      count=1,
+                  )
+                  changed = True
+              elif re.search(r"class\s+MainActivity\s+extends\s+BridgeActivity\s*\{\s*\}", main_src):
+                  main_src = re.sub(
+                      r"class\s+MainActivity\s+extends\s+BridgeActivity\s*\{\s*\}",
+                      (
+                          "class MainActivity extends BridgeActivity {\n"
+                          "    @Override\n"
+                          "    public void onCreate(Bundle savedInstanceState) {\n"
+                          "        registerPlugin(NativePdfPlugin.class);\n"
+                          "        super.onCreate(savedInstanceState);\n"
+                          "    }\n"
+                          "}"
+                      ),
+                      main_src,
+                      count=1,
+                  )
+                  changed = True
+              else:
+                  class_open = re.search(r"class\s+MainActivity\s+extends\s+BridgeActivity\s*\{", main_src)
+                  if not class_open:
+                      raise RuntimeError("Could not patch MainActivity.java: unexpected class structure")
+                  idx = class_open.end()
+                  inject = (
+                      "\n    @Override\n"
+                      "    public void onCreate(Bundle savedInstanceState) {\n"
+                      "        registerPlugin(NativePdfPlugin.class);\n"
+                      "        super.onCreate(savedInstanceState);\n"
+                      "    }\n"
+                  )
+                  main_src = main_src[:idx] + inject + main_src[idx:]
+                  changed = True
+
+          if changed:
+              with open(main_path, "w", encoding="utf-8") as f:
+                  f.write(main_src)
+              print("Updated", main_path, "with NativePdfPlugin registration")
+          else:
+              print("MainActivity.java already registers NativePdfPlugin")
+          PY
+
       - name: Generate Android App Icons
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin
