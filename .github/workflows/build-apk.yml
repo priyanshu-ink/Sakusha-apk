@@ -439,6 +439,116 @@ jobs:
               print("MainActivity.java already registers NativePdfPlugin")
           PY
 
+      - name: Add NativeGoogleAuth Plugin, Dependency & Register in MainActivity
+        run: |
+          python3 - << 'PY'
+          import glob, os, re
+
+          matches = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
+          if not matches:
+              raise RuntimeError("Could not find MainActivity.java under android/app/src/main/java/")
+          main_path = matches[0]
+          main_dir = os.path.dirname(main_path)
+
+          with open(main_path, "r", encoding="utf-8") as f:
+              main_src = f.read()
+
+          pkg_match = re.search(r"^\s*(package\s+[\w.]+;)", main_src, re.MULTILINE)
+          if not pkg_match:
+              raise RuntimeError("Could not find package declaration in " + main_path)
+          pkg_line = pkg_match.group(1)
+
+          # 1. Copy GoogleAuthPlugin.java next to MainActivity.java, synced to its package line
+          src_path = "native-android/GoogleAuthPlugin.java"
+          if not os.path.exists(src_path):
+              raise RuntimeError(f"Missing {src_path}")
+          with open(src_path, "r", encoding="utf-8") as f:
+              plugin_src = f.read()
+          if re.search(r"^\s*package\s+[\w.]+;", plugin_src, re.MULTILINE):
+              plugin_src = re.sub(r"^\s*package\s+[\w.]+;", pkg_line, plugin_src, count=1, flags=re.MULTILINE)
+          else:
+              plugin_src = pkg_line + "\n\n" + plugin_src
+          dst_path = os.path.join(main_dir, "GoogleAuthPlugin.java")
+          with open(dst_path, "w", encoding="utf-8") as f:
+              f.write(plugin_src)
+          print(f"Copied {src_path} -> {dst_path} ({pkg_line})")
+
+          # 2. Add play-services-auth dependency to android/app/build.gradle
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r", encoding="utf-8") as f:
+              gradle_src = f.read()
+          if "com.google.android.gms:play-services-auth" not in gradle_src:
+              dep_match = re.search(r"(^dependencies\s*\{)", gradle_src, re.MULTILINE)
+              if not dep_match:
+                  raise RuntimeError("Could not find dependencies { block in " + gradle_path)
+              dep_line = "\n    implementation 'com.google.android.gms:play-services-auth:21.2.0'"
+              gradle_src = gradle_src[:dep_match.end()] + dep_line + gradle_src[dep_match.end():]
+              with open(gradle_path, "w", encoding="utf-8") as f:
+                  f.write(gradle_src)
+              print("Added play-services-auth:21.2.0 to", gradle_path)
+          else:
+              print("play-services-auth already present in", gradle_path)
+
+          # 3. Register GoogleAuthPlugin in MainActivity.java before super.onCreate(savedInstanceState);
+          changed = False
+          if "import android.os.Bundle;" not in main_src:
+              main_src = re.sub(
+                  r"(^\s*package\s+[\w.]+;)",
+                  r"\1\n\nimport android.os.Bundle;",
+                  main_src,
+                  count=1,
+                  flags=re.MULTILINE,
+              )
+              changed = True
+
+          if "registerPlugin(GoogleAuthPlugin.class);" not in main_src:
+              if re.search(r"super\.onCreate\s*\(\s*savedInstanceState\s*\)\s*;", main_src):
+                  main_src = re.sub(
+                      r"([ \t]*)(super\.onCreate\s*\(\s*savedInstanceState\s*\)\s*;)",
+                      r"\1registerPlugin(GoogleAuthPlugin.class);\n\1\2",
+                      main_src,
+                      count=1,
+                  )
+                  changed = True
+              elif re.search(r"class\s+MainActivity\s+extends\s+BridgeActivity\s*\{\s*\}", main_src):
+                  main_src = re.sub(
+                      r"class\s+MainActivity\s+extends\s+BridgeActivity\s*\{\s*\}",
+                      (
+                          "class MainActivity extends BridgeActivity {\n"
+                          "    @Override\n"
+                          "    public void onCreate(Bundle savedInstanceState) {\n"
+                          "        registerPlugin(GoogleAuthPlugin.class);\n"
+                          "        super.onCreate(savedInstanceState);\n"
+                          "    }\n"
+                          "}"
+                      ),
+                      main_src,
+                      count=1,
+                  )
+                  changed = True
+              else:
+                  class_open = re.search(r"class\s+MainActivity\s+extends\s+BridgeActivity\s*\{", main_src)
+                  if not class_open:
+                      raise RuntimeError("Could not patch MainActivity.java: unexpected class structure")
+                  idx = class_open.end()
+                  inject = (
+                      "\n    @Override\n"
+                      "    public void onCreate(Bundle savedInstanceState) {\n"
+                      "        registerPlugin(GoogleAuthPlugin.class);\n"
+                      "        super.onCreate(savedInstanceState);\n"
+                      "    }\n"
+                  )
+                  main_src = main_src[:idx] + inject + main_src[idx:]
+                  changed = True
+
+          if changed:
+              with open(main_path, "w", encoding="utf-8") as f:
+                  f.write(main_src)
+              print("Updated", main_path, "with GoogleAuthPlugin registration")
+          else:
+              print("MainActivity.java already registers GoogleAuthPlugin")
+          PY
+
       - name: Generate Android App Icons
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin
