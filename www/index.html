@@ -419,7 +419,7 @@
     font-weight: 600;
   }
 
-  /* Focus mode & Home mode hide sidebars */
+  /* Focus mode (3 modes: Normal=0, Focus=1, Text-Only Zen=2) & Home mode */
   body.focus-mode #leftSidebar,
   body.focus-mode #rightInspector,
   body.home-mode #leftSidebar,
@@ -434,6 +434,181 @@
   }
   #exitFocusPill {
     display: none;
+  }
+  /* Mode 3: Zen Text-Only — hide editor toolbar, metadata, preview split & chrome */
+  body.zen-text-mode #editorToolbar,
+  body.zen-text-mode #editorMetaProps,
+  body.zen-text-mode #previewPane,
+  body.zen-text-mode #editorStatusBar,
+  body.zen-text-mode #statusBar,
+  body.zen-text-mode .view-tabs-mobile {
+    display: none !important;
+  }
+  body.zen-text-mode #writePane {
+    padding-top: 3.5rem !important;
+    padding-bottom: 18vh !important;
+    border: none !important;
+  }
+  body.zen-text-mode #writePane > div {
+    max-width: 720px !important;
+  }
+  body.zen-text-mode #docTitle {
+    border: none !important;
+    box-shadow: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-bottom: 1.25rem !important;
+  }
+  body.zen-text-mode #docEditor,
+  body.zen-text-mode #visualEditor {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    outline: none !important;
+  }
+  #exitFocusPill .focus-seg-btn.active {
+    background: var(--accent);
+    color: #0b0d10;
+    font-weight: 700;
+  }
+
+  /* Google Docs-style Page Mode preview */
+  #typesetPreviewWrap.gdocs-desk {
+    background: #d6d3cd !important;
+  }
+  #typesetPreview.gdocs-page-mode {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding: 8px 0 28px;
+  }
+  .gdocs-page-outer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+  }
+  .gdocs-page-zoom-box {
+    position: relative;
+    overflow: hidden;
+    border-radius: 3px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.14);
+    background: #ffffff;
+  }
+  .gdocs-page-paper {
+    background: #ffffff;
+    color: #1f1b18;
+    box-sizing: border-box;
+    transform-origin: top left;
+    font-family: Georgia, "Noto Serif Devanagari", "Noto Serif JP", serif;
+    overflow: hidden;
+  }
+  .gdocs-page-paper * {
+    box-sizing: border-box;
+  }
+  .gdocs-page-paper .book-sheet.print-page {
+    background: #ffffff !important;
+    color: #1f1b18 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+  }
+  .gdocs-page-paper .print-page-body {
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+  .gdocs-page-paper .chapter-kicker {
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    font-size: 9.5pt;
+    color: #b45309;
+    font-family: sans-serif;
+    margin: 0 0 6pt;
+  }
+  .gdocs-page-paper h1, .gdocs-page-paper h2, .gdocs-page-paper h3 {
+    text-align: center;
+    font-weight: 700;
+    margin: 0 0 12pt;
+    color: #1c1917;
+  }
+  .gdocs-page-paper p.no-indent,
+  .gdocs-page-paper p.cont-para,
+  .gdocs-page-paper p:first-of-type,
+  .gdocs-page-paper h1 + p,
+  .gdocs-page-paper h2 + p,
+  .gdocs-page-paper h3 + p,
+  .gdocs-page-paper .chapter-kicker + p {
+    text-indent: 0;
+  }
+  .gdocs-page-paper .toc-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 11pt;
+    line-height: 1.85;
+  }
+  .gdocs-page-paper .toc-row.toc-part {
+    font-weight: 700;
+    color: #b45309;
+    margin-top: 10pt;
+    text-transform: uppercase;
+    font-size: 9.5pt;
+    letter-spacing: .08em;
+  }
+  .gdocs-page-paper .toc-dots {
+    flex: 1;
+    border-bottom: 1px dotted #a8a29e;
+    position: relative;
+    top: -3px;
+  }
+  .gdocs-page-paper .book-running-hdr {
+    display: flex;
+    justify-content: space-between;
+    font-family: sans-serif;
+    font-size: 8.5pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #78716c;
+    border-bottom: 1px solid #e7e5e4;
+    padding-bottom: 4pt;
+    margin-bottom: 12pt;
+  }
+  .gdocs-page-paper .book-running-ftr {
+    text-align: center;
+    font-size: 9.5pt;
+    color: #78716c;
+    border-top: 1px solid #e7e5e4;
+    padding-top: 6pt;
+    margin-top: 14pt;
+    flex: 0 0 auto;
+  }
+  .gdocs-page-paper img {
+    max-width: 100%;
+    height: auto;
+  }
+  .gdocs-page-paper figure {
+    margin: 10pt 0;
+    text-align: center;
+  }
+  .gdocs-page-label {
+    font-family: Inter, sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #44403c;
+    background: rgba(255, 255, 255, 0.72);
+    padding: 2px 9px;
+    border-radius: 999px;
   }
   body.typewriter-mode #writePane {
     padding-bottom: 48vh !important;
@@ -922,7 +1097,7 @@
       <button id="btnExportModal" class="in-book-only hidden md:flex p-2 rounded-lg hover:bg-white/10 transition-colors" title="Typeset &amp; Export Book" aria-label="Export">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="book-marked" class="lucide lucide-book-marked w-4 h-4" style="color: var(--accent);"><path d="M10 2v8l3-3 3 3V2"></path><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"></path></svg>
       </button>
-      <button id="btnFocusMode" class="in-book-only p-2 rounded-lg hover:bg-white/10 transition-colors hidden sm:flex" title="Focus Mode (Ctrl+Shift+F)" aria-label="Focus Mode">
+      <button id="btnFocusMode" class="in-book-only p-2 rounded-lg hover:bg-white/10 transition-colors flex items-center gap-1" title="Focus Mode: Normal → Focus → Text Only (Ctrl+Shift+F)" aria-label="Focus Mode">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="maximize-2" class="lucide lucide-maximize-2 w-4 h-4"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" x2="14" y1="3" y2="10"></line><line x1="3" x2="10" y1="21" y2="14"></line></svg>
       </button>
       <button id="btnDriveModal" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg hover:bg-white/10 border border-transparent transition-colors" style="border-color: var(--border);" title="Google Account &amp; Drive Backup" aria-label="Google Account &amp; Drive Sync">
@@ -1328,7 +1503,7 @@
       <section id="viewEditor" class="flex-1 flex-col min-h-0 relative flex">
         <div class="w-full shrink-0 h-[2px] overflow-hidden" style="background: transparent;"><div id="readingProgressBar" style="width: 99.9%;"></div></div>
         <!-- Rich Text Editor & Formatting Toolbar -->
-        <div class="shrink-0 border-b px-2.5 py-1.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar" style="border-color: var(--border); background: var(--bg-elev);">
+        <div id="editorToolbar" class="shrink-0 border-b px-2.5 py-1.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar" style="border-color: var(--border); background: var(--bg-elev);">
           <!-- Single clean scrollable row on mobile, roomy wrap on desktop -->
           <div class="flex items-center md:flex-wrap gap-1 shrink-0">
             <!-- Mode -->
@@ -1413,7 +1588,7 @@
           <div id="writePane" class="flex-1 overflow-y-auto px-4 sm:px-8 lg:px-14 py-6 relative" style="background: var(--paper);">
             <div class="max-w-3xl mx-auto">
               <!-- Notion-style Metadata Properties -->
-              <div class="mb-5 pb-4 border-b space-y-2.5" style="border-color: var(--border);">
+              <div id="editorMetaProps" class="mb-5 pb-4 border-b space-y-2.5" style="border-color: var(--border);">
                 <div class="flex flex-wrap items-center gap-2 text-[11px]">
                   <select id="propType" class="px-2 py-1 rounded-lg border outline-none cursor-pointer font-medium" style="background: var(--bg-panel); border-color: var(--border); color: var(--text-soft);">
                     <option value="frontmatter">Front Matter</option>
@@ -1746,8 +1921,18 @@
             </div></div></div></div></div>
       </section>
 
-      <!-- VIEW 4: INFINITE BOARD (Draw / Text / Image / Pan / Zoom) -->
+      <!-- VIEW 4: INFINITE BOARD (Draw / Text / Image / Pan / Zoom + Saved Character Boards) -->
       <section id="viewBoard" class="flex-1 flex-col min-h-0 hidden relative">
+        <!-- Saved Boards / Character Boards Bar -->
+        <div class="shrink-0 border-b px-2.5 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" style="border-color: var(--border); background: var(--bg-panel);">
+          <span class="text-[10px] uppercase tracking-wider font-semibold shrink-0" style="color: var(--text-muted);">Board</span>
+          <select id="boardPicker" class="px-2 py-1 rounded-lg border text-xs font-medium outline-none max-w-[200px] shrink-0" style="background: var(--bg-elev); border-color: var(--accent-border); color: var(--text);" title="Switch saved planning or character board"></select>
+          <span id="boardStatsBadge" class="text-[10px] font-mono shrink-0 px-1.5 py-0.5 rounded" style="color: var(--text-muted); background: var(--bg-elev);">0 items</span>
+          <button type="button" id="btnBoardNew" class="px-2 py-1 rounded-lg border text-xs font-medium flex items-center gap-1 hover:bg-amber-500/20 shrink-0" style="border-color: var(--accent-border); color: var(--accent);" title="Create a new board or character board">+ Board</button>
+          <button type="button" id="btnBoardSave" class="px-2 py-1 rounded-lg border text-xs font-medium flex items-center gap-1 hover:bg-emerald-500/20 shrink-0" style="border-color: rgba(52,211,153,0.4); color: #34d399;" title="Save current board planning & images">Save</button>
+          <button type="button" id="btnBoardRename" class="px-2 py-1 rounded-lg border text-xs hover:bg-white/10 shrink-0" style="border-color: var(--border); color: var(--text-soft);" title="Rename current board">Rename</button>
+          <button type="button" id="btnBoardDeleteBoard" class="px-2 py-1 rounded-lg border text-xs hover:bg-rose-500/20 shrink-0" style="border-color: var(--border); color: var(--text-muted);" title="Delete current board">Delete</button>
+        </div>
         <div class="shrink-0 border-b px-2.5 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" style="border-color: var(--border); background: var(--bg-elev);">
           <div class="flex items-center gap-1 shrink-0 p-0.5 rounded-lg border" style="border-color: var(--border); background: var(--bg-panel);">
             <button data-board-tool="move" class="board-tool-btn active px-2 py-1 rounded-md text-xs flex items-center gap-1" style="color: var(--text-soft);" title="Move / Pan">
@@ -1925,7 +2110,11 @@
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="book-open-check" class="lucide lucide-book-open-check w-4 h-4 shrink-0" style="color: var(--accent);"><path d="M12 21V7"></path><path d="m16 12 2 2 4-4"></path><path d="M22 6V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4 4 4 0 0 0-4-4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6a1 1 0 0 0 1-1v-1.3"></path></svg>
           <h2 class="font-semibold text-sm sm:text-base truncate">Typeset &amp; Export Book</h2>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div class="flex items-center p-0.5 rounded-lg border text-[11px]" style="border-color: var(--border); background: var(--bg-panel);" title="Switch between Flow preview and Google Docs-style Page Mode">
+            <button type="button" id="btnExpModePage" class="px-2 py-0.5 rounded-md font-semibold transition-colors" style="background: var(--accent); color: #0b0d10;">Page Mode</button>
+            <button type="button" id="btnExpModeFlow" class="px-2 py-0.5 rounded-md font-medium transition-colors" style="color: var(--text-soft);">Flow</button>
+          </div>
           <button id="btnToggleExpSettings" class="sm:hidden px-2.5 py-1 rounded-lg border text-[11px] font-medium" style="border-color: var(--border); color: var(--accent);">Settings</button>
           <button id="exportClose" class="p-1.5 rounded-lg hover:bg-white/10"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
         </div>
@@ -2029,7 +2218,7 @@
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-3 sm:p-6 bg-zinc-900/60">
+      <div id="typesetPreviewWrap" class="flex-1 overflow-y-auto p-3 sm:p-6 bg-zinc-900/60 gdocs-desk">
         <div id="typesetPreview" class="w-full mx-auto transition-all"><div class="book-sheet" style="max-width:444px; padding:31px; min-height:365px; justify-content:space-between; text-align:center;">
         <div></div>
         <div>
@@ -3227,11 +3416,32 @@ Former cartographer from [[Meridian City]].</pre>
     </div>
   </div>
 
-  <!-- EXIT FOCUS PILL -->
-  <button id="exitFocusPill" class="fixed top-3 right-3 z-[64] items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border shadow-xl backdrop-blur-md transition-colors hover:bg-white/15" style="background: rgba(15,18,24,0.85); border-color: var(--accent-border); color: var(--accent);">
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="minimize-2" class="lucide lucide-minimize-2 w-3.5 h-3.5"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" x2="21" y1="10" y2="3"></line><line x1="3" x2="10" y1="21" y2="14"></line></svg>
-    <span>Exit Focus</span>
-  </button>
+  <!-- FOCUS MODE 3-STATE PILL (Top Center) -->
+  <div id="exitFocusPill" class="fixed top-2.5 left-1/2 -translate-x-1/2 z-[64] items-center gap-0.5 p-1 rounded-full text-[11px] font-medium border shadow-2xl backdrop-blur-md" style="background: var(--bg-glass); border-color: var(--border-strong); color: var(--text);">
+    <button type="button" data-focus-lvl="0" class="focus-seg-btn px-2.5 py-1 rounded-full transition-colors hover:bg-white/10" title="Normal Mode (Esc)">Normal</button>
+    <button type="button" data-focus-lvl="1" class="focus-seg-btn px-2.5 py-1 rounded-full transition-colors hover:bg-white/10" title="Focus Mode (hide sidebars & header)">Focus</button>
+    <button type="button" data-focus-lvl="2" class="focus-seg-btn px-2.5 py-1 rounded-full transition-colors hover:bg-white/10" title="Pure Text Mode (hide editor chrome)">Text</button>
+  </div>
+  <!-- NEW CHARACTER / PLANNING BOARD MODAL -->
+  <div id="newBoardModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="panel-surface w-full max-w-md rounded-2xl p-5 shadow-2xl animate-in space-y-4" style="border-color: var(--border-strong);">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-sm">New Planning / Character Board</h3>
+        <button type="button" id="newBoardClose" class="p-1 rounded-lg hover:bg-white/10">✕</button>
+      </div>
+      <div class="space-y-1.5">
+        <label class="text-[11px] font-medium" style="color: var(--text-muted);">Board Name</label>
+        <div class="flex gap-2">
+          <input id="newBoardNameInput" type="text" placeholder="e.g. Arin Vale, Act II Clues, World Map" class="flex-1 px-3 py-2 rounded-lg border text-xs outline-none" style="background: var(--bg-elev); border-color: var(--border); color: var(--text);">
+          <button type="button" id="btnCreateCustomBoard" class="px-3 py-2 rounded-lg text-xs font-semibold shrink-0" style="background: var(--accent); color: #0b0d10;">Create</button>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-medium" style="color: var(--text-muted);">Or quick-create for a Character</div>
+        <div id="newBoardCharList" class="max-h-52 overflow-y-auto space-y-1"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- TYPE-TO-CONFIRM DELETE MODAL -->
   <div id="typeDeleteModal" class="hidden fixed inset-0 z-[72] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
@@ -5965,7 +6175,7 @@ Use the **Image** button in the toolbar above to insert your author photo.
   function switchView(view) {
     activeView = view;
     document.body.classList.toggle('home-mode', view === 'home');
-    if (view === 'home') document.body.classList.remove('focus-mode');
+    if (view === 'home' && typeof setFocusLevel === 'function') setFocusLevel(0, true);
 
     document.querySelectorAll('.view-tab').forEach(btn => {
       const active = btn.dataset.view === view;
@@ -6950,18 +7160,32 @@ Use the **Image** button in the toolbar above to insert your author photo.
     };
   }
 
-  function estimatePagesForItem(item, w, h, m, fontPt) {
+  // Preview-only page estimator (keeps quick preview & DOCX fallback fast; final PDF uses real DOM pagination below)
+  function estimatePagesForItem(item, w, h, m, fontPt, opts) {
     if (item.type === 'part') return 1;
-    const usableWcm = Math.max(4, w - m * 2);
-    const usableHcm = Math.max(4, h - m * 2 - 1.8);
-    const charsPerLine = Math.max(22, Math.floor((usableWcm * 28.35) / (fontPt * 0.48)));
-    const linesPerPage = Math.max(8, Math.floor((usableHcm * 28.35) / (fontPt * 1.48)));
-    const paras = (item.content || '').split('\n').filter(l => l.trim() && !l.trim().startsWith('!callout') && !/^-\s\[( |x|X)\]/.test(l.trim()));
-    let lines = 4; // heading space
-    paras.forEach(p => {
-      lines += Math.max(1, Math.ceil(stripMarkupForPlain(p).length / charsPerLine)) + 0.5;
+    const dims = (typeof getExportDims === 'function') ? getExportDims() : null;
+    const mt = (dims && Number.isFinite(dims.mt)) ? dims.mt : m;
+    const mb = (dims && Number.isFinite(dims.mb)) ? dims.mb : m;
+    const ml = (dims && Number.isFinite(dims.ml)) ? dims.ml : m;
+    const mr = (dims && Number.isFinite(dims.mr)) ? dims.mr : m;
+    const lineH = (opts && Number.isFinite(opts.lineHeight)) ? opts.lineHeight : 1.35;
+    const paraGapPt = (opts && Number.isFinite(opts.paraGapPt)) ? opts.paraGapPt : 4;
+    const usableWcm = Math.max(4, w - ml - mr);
+    const usableHcm = Math.max(4, h - mt - mb - 1.8);
+    const charsPerLine = Math.max(18, Math.floor((usableWcm * 28.35) / (fontPt * 0.50)));
+    const ptPerPage = usableHcm * 28.35;
+    const linePt = fontPt * lineH;
+    const rawLines = (item.content || '').split('\n').filter(l => l.trim() && !l.trim().startsWith('!callout') && !/^-\s\[( |x|X)\]/.test(l.trim()));
+    let usedPt = linePt * 4 + 18; // kicker + heading space
+    rawLines.forEach(p => {
+      if (/^!\[([^\]]*)\]\(([^)]+)\)$/.test(p.trim())) {
+        usedPt += Math.min(ptPerPage * 0.42, 180) + 20;
+        return;
+      }
+      const wrapped = Math.max(1, Math.ceil(stripMarkupForPlain(p).length / charsPerLine));
+      usedPt += wrapped * linePt + paraGapPt;
     });
-    return Math.max(1, Math.ceil(lines / linesPerPage));
+    return Math.max(1, Math.ceil(usedPt / Math.max(linePt * 6, ptPerPage)));
   }
 
   function computeTocEntries(items, w, h, m, opts) {
@@ -6972,7 +7196,7 @@ Use the **Image** button in the toolbar above to insert your author photo.
     let chNum = 0;
     return items.map(item => {
       const startPage = pageNo;
-      const span = estimatePagesForItem(item, w, h, m, opts.fontPt);
+      const span = estimatePagesForItem(item, w, h, m, opts.fontPt, opts);
       pageNo += span;
       let label = item.title;
       if (item.type === 'chapter') {
@@ -6981,6 +7205,412 @@ Use the **Image** button in the toolbar above to insert your author photo.
       }
       return { item, label, startPage, span, chNum };
     });
+  }
+
+  // Wait for embedded images in export items to finish decoding so DOM pagination measures exact heights
+  async function waitForBookImagesReady(items) {
+    const urls = new Set();
+    (items || []).forEach(it => {
+      if (!it || !it.content) return;
+      it.content.split('\n').forEach(l => {
+        const im = l.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+        if (im) {
+          const url = resolveImgSrc(im[2].trim(), it);
+          if (url) urls.add(url);
+        }
+      });
+    });
+    if (!urls.size) return;
+    await Promise.all(Array.from(urls).map(src => new Promise(resolve => {
+      const img = new Image();
+      let done = false;
+      const finish = () => { if (!done) { done = true; resolve(); } };
+      const timer = setTimeout(finish, 2500);
+      img.onload = () => { clearTimeout(timer); finish(); };
+      img.onerror = () => { clearTimeout(timer); finish(); };
+      img.src = src;
+      if (img.complete) { clearTimeout(timer); finish(); }
+    })));
+  }
+
+  // Real DOM-measurement paginator for PDF & print export:
+  // - Splits chapters across exact physical page boxes using actual rendered heights (text, fonts, images, line-height, margins, para-gap)
+  // - Repeats running header & footer with the exact physical page number on EVERY page (including continuation pages)
+  // - Records actual chapter starting page numbers and writes them into the Table of Contents (supports multi-page TOC)
+  function buildPaginatedBookForPrint() {
+    const items = getBookFlowItems();
+    if (!items.length) return null;
+    const { w, h, m, mt, mb, ml, mr } = getExportDims();
+    const opts = getBookFormatOpts();
+    const topCm = Number.isFinite(mt) ? mt : m;
+    const rightCm = Number.isFinite(mr) ? mr : m;
+    const bottomCm = Number.isFinite(mb) ? mb : m;
+    const leftCm = Number.isFinite(ml) ? ml : m;
+    const alignCss = opts.align === 'left' ? 'left' : 'justify';
+    const indentCss = opts.indentMm > 0 ? `${opts.indentMm}mm` : '0';
+    const gapCss = opts.paraGapPt > 0 ? `${opts.paraGapPt}pt` : '0';
+    const lineH = opts.lineHeight || 1.35;
+    const fontPt = opts.fontPt || 11;
+    const fontFam = 'Georgia, "Noto Serif Devanagari", "Noto Serif JP", serif';
+
+    const PX_PER_CM = 96 / 2.54;
+    const contentWcm = Math.max(4, w - leftCm - rightCm);
+    const contentHcm = Math.max(5, h - topCm - bottomCm);
+    const safeContentHcm = Math.max(4.5, +(contentHcm - 0.06).toFixed(3));
+    const contentWpx = contentWcm * PX_PER_CM;
+    const contentHpx = safeContentHcm * PX_PER_CM;
+
+    // Build shared print styles helper for offscreen exact measurement
+    const sandbox = document.createElement('div');
+    sandbox.setAttribute('aria-hidden', 'true');
+    sandbox.style.cssText = [
+      'position:fixed',
+      'left:-99999px',
+      'top:0',
+      `width:${contentWpx.toFixed(2)}px`,
+      'padding:0',
+      'margin:0',
+      'visibility:hidden',
+      'pointer-events:none',
+      'z-index:-1',
+      `font-family:${fontFam}`,
+      `font-size:${fontPt}pt`,
+      `line-height:${lineH}`,
+      'color:#1f1b18',
+      'background:#fff',
+      'box-sizing:border-box'
+    ].join(';');
+
+    const measureStyle = document.createElement('style');
+    measureStyle.textContent = `
+      .sk-ms, .sk-ms * { box-sizing: border-box; }
+      .sk-ms .chapter-kicker { text-align:center; text-transform:uppercase; letter-spacing:.2em; font-size:9.5pt; color:#b45309; font-family:sans-serif; margin:0 0 6pt; }
+      .sk-ms h1, .sk-ms h2, .sk-ms h3 { text-align:center; font-weight:700; margin:0 0 12pt; }
+      .sk-ms p { text-align:${alignCss}; text-indent:${indentCss}; margin:0 0 ${gapCss}; line-height:${lineH}; }
+      .sk-ms p.no-indent, .sk-ms p.cont-para, .sk-ms h1 + p, .sk-ms h2 + p, .sk-ms h3 + p, .sk-ms .chapter-kicker + p { text-indent:0; }
+      .sk-ms .toc-row { display:flex; align-items:baseline; gap:6px; font-size:11pt; line-height:1.85; }
+      .sk-ms .toc-row.toc-part { font-weight:700; color:#b45309; margin-top:10pt; text-transform:uppercase; font-size:9.5pt; letter-spacing:.08em; }
+      .sk-ms .toc-dots { flex:1; border-bottom:1px dotted #a8a29e; position:relative; top:-3px; }
+      .sk-ms .book-running-hdr { display:flex; justify-content:space-between; font-family:sans-serif; font-size:8.5pt; letter-spacing:.12em; text-transform:uppercase; color:#78716c; border-bottom:1px solid #e7e5e4; padding-bottom:4pt; margin-bottom:12pt; }
+      .sk-ms .book-running-ftr { text-align:center; font-size:9.5pt; color:#78716c; border-top:1px solid #e7e5e4; padding-top:6pt; margin-top:14pt; }
+      .sk-ms figure { margin:10pt 0; text-align:center; }
+      .sk-ms img { max-width:100%; max-height:${Math.round(contentHpx * 0.55)}px; height:auto; display:block; margin:0 auto; }
+      .sk-ms figcaption { font-size:8.5pt; color:#78716c; margin-top:4pt; font-style:italic; }
+    `;
+    sandbox.className = 'sk-ms';
+    document.body.appendChild(measureStyle);
+    document.body.appendChild(sandbox);
+
+    const measureOuterHeight = (htmlStr) => {
+      sandbox.innerHTML = `<div style="display:flow-root;">${htmlStr}</div>`;
+      const el = sandbox.firstElementChild;
+      return el ? el.getBoundingClientRect().height : 0;
+    };
+
+    const renderHeaderHtml = (rightLabel) => {
+      if (!opts.header) return '';
+      return `<div class="book-running-hdr"><span>${escapeHtml(opts.author || state.projectTitle)}</span><span>${escapeHtml(rightLabel)}</span></div>`;
+    };
+    const renderFooterHtml = (pageNum) => {
+      if (!opts.footer) return '';
+      return `<div class="book-running-ftr">${pageNum}</div>`;
+    };
+    const wrapPrintPage = (innerHtml, optsPage = {}) => {
+      const extraStyle = optsPage.style || '';
+      const cls = optsPage.className ? ` ${optsPage.className}` : '';
+      return `<div class="book-sheet print-page${cls}" style="height:${safeContentHcm}cm;${extraStyle}">${innerHtml}</div>`;
+    };
+
+    const makeParagraphHtml = (txt, alignVal, isFirstOrCont) => {
+      const safe = escapeHtml(txt);
+      if (alignVal) {
+        return `<p class="no-indent" style="text-align:${alignVal};text-indent:0;">${safe}</p>`;
+      }
+      return isFirstOrCont ? `<p class="cont-para">${safe}</p>` : `<p>${safe}</p>`;
+    };
+
+    // Binary search word-level split so overflowing paragraphs continue cleanly on the next physical page
+    const splitParagraphToFit = (txt, alignVal, isFirstOrCont, availPx, baseUsedPx, currentPageBlocks) => {
+      const words = txt.split(/\s+/).filter(Boolean);
+      if (words.length <= 1) return { fit: '', rest: txt };
+      const prefix = currentPageBlocks.join('');
+      let lo = 1;
+      let hi = words.length;
+      let best = 0;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        const candText = words.slice(0, mid).join(' ');
+        const candHtml = makeParagraphHtml(candText, alignVal, isFirstOrCont);
+        const hTotal = measureOuterHeight(prefix + candHtml);
+        if (hTotal <= availPx) {
+          best = mid;
+          lo = mid + 1;
+        } else {
+          hi = mid - 1;
+        }
+      }
+      if (best <= 0) {
+        return { fit: '', rest: txt };
+      }
+      return {
+        fit: words.slice(0, best).join(' '),
+        rest: words.slice(best).join(' ')
+      };
+    };
+
+    try {
+      const hdrSampleH = opts.header ? measureOuterHeight(renderHeaderHtml('Chapter 99')) : 0;
+      const ftrSampleH = opts.footer ? measureOuterHeight(renderFooterHtml(999)) : 0;
+      // Leave a tiny 4px rounding cushion so WebView Print never spills a single page box onto an extra blank sheet
+      const bodyBudgetH = Math.max(80, contentHpx - hdrSampleH - ftrSampleH - 4);
+      const tocBudgetH = Math.max(80, contentHpx - ftrSampleH - 4);
+
+      const frontPages = [];
+      let pageNo = 1;
+
+      // 1. Title Page
+      if (opts.titlePage) {
+        frontPages.push(wrapPrintPage(
+          `<div></div>
+           <div style="text-align:center;">
+             <h1 style="font-size:2rem;margin:0 0 0.65rem;">${escapeHtml(opts.title)}</h1>
+             ${opts.subtitle ? `<div style="font-style:italic;font-size:1rem;color:#57534e;margin-bottom:1.6rem;">${escapeHtml(opts.subtitle)}</div>` : ''}
+             ${opts.author ? `<div style="font-size:0.95rem;letter-spacing:0.14em;text-transform:uppercase;color:#44403c;font-family:sans-serif;">${escapeHtml(opts.author)}</div>` : ''}
+           </div>
+           <div style="text-align:center;font-size:0.75rem;letter-spacing:0.16em;text-transform:uppercase;color:#78716c;font-family:sans-serif;">${escapeHtml(opts.publisher || '')}</div>`,
+          { style: 'justify-content:space-between;text-align:center;' }
+        ));
+        pageNo++;
+      }
+
+      // 2. Copyright & ISBN Page
+      if (opts.copyrightPage) {
+        const yearStr = opts.edition || String(new Date().getFullYear());
+        frontPages.push(wrapPrintPage(
+          `<div></div>
+           <div style="font-size:0.78rem;line-height:1.85;color:#44403c;font-family:Georgia,serif;">
+             <p class="no-indent" style="text-indent:0;margin:0 0 0.5rem;"><strong>${escapeHtml(opts.title)}</strong>${opts.subtitle ? ` — ${escapeHtml(opts.subtitle)}` : ''}</p>
+             <p class="no-indent" style="text-indent:0;margin:0 0 0.5rem;">Copyright © ${escapeHtml(yearStr)} ${escapeHtml(opts.author || 'Author')}. All rights reserved.</p>
+             ${opts.publisher ? `<p class="no-indent" style="text-indent:0;margin:0 0 0.5rem;">Published by ${escapeHtml(opts.publisher)}</p>` : ''}
+             ${opts.isbn ? `<p class="no-indent" style="text-indent:0;margin:0 0 0.5rem;font-family:ui-monospace,monospace;font-size:0.75rem;">ISBN: ${escapeHtml(opts.isbn)}</p>` : ''}
+             <p class="no-indent" style="text-indent:0;margin:0.6rem 0 0;font-size:0.7rem;color:#78716c;">No part of this publication may be reproduced, stored, or transmitted without prior written permission of the copyright holder.</p>
+           </div>`,
+          { style: 'justify-content:flex-end;' }
+        ));
+        pageNo++;
+      }
+
+      // Build TOC labels and pre-measure exact TOC page count before laying out chapters
+      let chCountPre = 0;
+      const tocItemsMeta = items.map(item => {
+        let label = item.title;
+        let chNum = 0;
+        if (item.type === 'chapter') {
+          chCountPre++;
+          chNum = chCountPre;
+          label = `Chapter ${chNum}: ${item.title.replace(/^Chapter\s+\d+:\s*/i, '')}`;
+        }
+        return { item, label, chNum, startPage: 0 };
+      });
+
+      const paginateTocEntries = (entries) => {
+        const pages = [];
+        let curRows = [];
+        const headingHtml = '<h1 style="font-size:1.45rem;margin:0 0 1.4rem;">Table of Contents</h1>';
+        entries.forEach(t => {
+          const rowHtml = `<div class="toc-row ${t.item.type === 'part' ? 'toc-part' : ''}"><span>${escapeHtml(t.label)}</span><span class="toc-dots"></span><span style="font-family:sans-serif;font-size:0.8rem;color:#57534e;">${t.startPage || 999}</span></div>`;
+          const prefix = pages.length === 0 ? headingHtml : '<div style="height:0.5rem;"></div>';
+          if (curRows.length > 0 && measureOuterHeight(prefix + curRows.join('') + rowHtml) > tocBudgetH) {
+            pages.push(prefix + curRows.join(''));
+            curRows = [rowHtml];
+          } else {
+            curRows.push(rowHtml);
+          }
+        });
+        if (curRows.length || !pages.length) {
+          const prefix = pages.length === 0 ? headingHtml : '<div style="height:0.5rem;"></div>';
+          pages.push(prefix + curRows.join(''));
+        }
+        return pages;
+      };
+
+      const tocStartPage = pageNo;
+      const tocPageCount = opts.toc ? paginateTocEntries(tocItemsMeta).length : 0;
+      pageNo += tocPageCount;
+
+      // 3. Paginate every Part Divider & Chapter into exact physical pages and record REAL startPage
+      const bodyPages = [];
+      tocItemsMeta.forEach(meta => {
+        const it = meta.item;
+        meta.startPage = pageNo;
+        const hdrRight = it.type === 'chapter' ? `Chapter ${meta.chNum}` : it.title;
+        const hdrHtml = renderHeaderHtml(hdrRight);
+
+        if (it.type === 'part') {
+          bodyPages.push(wrapPrintPage(
+            `<div></div>
+             <div style="text-align:center;">
+               <h1 style="font-size:1.85rem;margin:0 0 0.8rem;color:#1c1917;">${escapeHtml(it.title)}</h1>
+               ${it.subtitle ? `<div style="font-style:italic;color:#57534e;font-size:0.95rem;">${escapeHtml(it.subtitle)}</div>` : ''}
+             </div>
+             ${renderFooterHtml(pageNo)}`,
+            { style: 'justify-content:space-between;text-align:center;' }
+          ));
+          pageNo++;
+          return;
+        }
+
+        // Assemble sequential semantic blocks for this chapter/section
+        const blocks = [
+          {
+            kind: 'heading',
+            html: `<div class="chapter-kicker">${it.type === 'chapter' ? `Chapter ${meta.chNum}` : TYPE_LABELS[it.type]}</div>`
+          },
+          {
+            kind: 'heading',
+            html: `<h1 style="font-size:1.5rem;margin:0.2rem 0 1.2rem;">${escapeHtml(it.title.replace(/^Chapter\s+\d+:\s*/i, ''))}</h1>`
+          }
+        ];
+
+        const rawLines = (it.content || '').split('\n')
+          .filter(l => l.trim() && !l.trim().startsWith('!callout') && !/^-\s\[( |x|X)\]/.test(l.trim()));
+
+        if (!rawLines.length) {
+          blocks.push({ kind: 'para', text: '(Draft empty)', align: null, isFirst: true, rawHtml: '<p class="no-indent"><em>(Draft empty)</em></p>' });
+        } else {
+          let prevWasHeading = true;
+          rawLines.forEach(l => {
+            const im = l.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+            if (im) {
+              const url = resolveImgSrc(im[2].trim(), it);
+              if (url) {
+                blocks.push({
+                  kind: 'figure',
+                  html: `<figure style="margin:10pt auto;text-align:center;"><img src="${escapeHtml(url)}" alt="${escapeHtml(im[1])}" style="max-width:85%;max-height:${Math.round(contentHpx * 0.52)}px;border-radius:4px;margin:0 auto;display:block;">${im[1] ? `<figcaption style="font-size:8.5pt;color:#78716c;margin-top:4pt;font-style:italic;">${escapeHtml(im[1])}</figcaption>` : ''}</figure>`
+                });
+                prevWasHeading = false;
+              }
+              return;
+            }
+            const al = l.match(/^\[(left|center|right|justify)\]\s*(.*)$/i);
+            const plainTxt = stripMarkupForPlain(l);
+            blocks.push({
+              kind: 'para',
+              text: plainTxt,
+              align: al ? al[1].toLowerCase() : null,
+              isFirst: prevWasHeading
+            });
+            prevWasHeading = false;
+          });
+        }
+
+        // Pack blocks into physical pages with exact DOM height measurement
+        let curBlocks = [];
+        const flushPage = () => {
+          bodyPages.push(wrapPrintPage(
+            `<div class="print-page-body">${hdrHtml}${curBlocks.join('')}</div>${renderFooterHtml(pageNo)}`
+          ));
+          pageNo++;
+          curBlocks = [];
+        };
+
+        for (let i = 0; i < blocks.length; i++) {
+          const blk = blocks[i];
+          if (blk.kind === 'heading' || blk.kind === 'figure') {
+            const candH = measureOuterHeight(curBlocks.join('') + blk.html);
+            if (curBlocks.length > 0 && candH > bodyBudgetH) {
+              flushPage();
+            }
+            curBlocks.push(blk.html);
+            continue;
+          }
+
+          if (blk.rawHtml) {
+            const candH = measureOuterHeight(curBlocks.join('') + blk.rawHtml);
+            if (curBlocks.length > 0 && candH > bodyBudgetH) flushPage();
+            curBlocks.push(blk.rawHtml);
+            continue;
+          }
+
+          let remaining = blk.text;
+          let isCont = blk.isFirst;
+          let safety = 0;
+          while (remaining && safety < 120) {
+            safety++;
+            const fullHtml = makeParagraphHtml(remaining, blk.align, isCont);
+            const candH = measureOuterHeight(curBlocks.join('') + fullHtml);
+            if (candH <= bodyBudgetH) {
+              curBlocks.push(fullHtml);
+              remaining = '';
+              break;
+            }
+
+            // Try splitting the paragraph across the remaining space on the current page
+            const split = splitParagraphToFit(remaining, blk.align, isCont, bodyBudgetH, 0, curBlocks);
+            if (split.fit) {
+              curBlocks.push(makeParagraphHtml(split.fit, blk.align, isCont));
+              remaining = split.rest;
+              isCont = true;
+              flushPage();
+            } else if (curBlocks.length > 0) {
+              // Move the paragraph cleanly to the next page (avoiding awkward orphan fragments)
+              flushPage();
+            } else {
+              // Extremely tall single word / unbreakable token on an empty page — emit to avoid infinite loop
+              curBlocks.push(fullHtml);
+              remaining = '';
+              break;
+            }
+          }
+        }
+
+        if (curBlocks.length > 0) {
+          flushPage();
+        }
+      });
+
+      // 4. Render TOC pages with the EXACT recorded chapter startPage numbers
+      const tocPages = [];
+      if (opts.toc) {
+        const finalTocBodies = paginateTocEntries(tocItemsMeta);
+        finalTocBodies.forEach((tocBodyHtml, idx) => {
+          tocPages.push(wrapPrintPage(
+            `<div class="print-page-body">${tocBodyHtml}</div>${renderFooterHtml(tocStartPage + idx)}`
+          ));
+        });
+      }
+
+      const allHtml = frontPages.join('') + tocPages.join('') + bodyPages.join('');
+      return {
+        html: allHtml,
+        totalPages: pageNo - 1,
+        toc: tocItemsMeta
+      };
+    } finally {
+      if (sandbox.parentNode) sandbox.parentNode.removeChild(sandbox);
+      if (measureStyle.parentNode) measureStyle.parentNode.removeChild(measureStyle);
+    }
+  }
+
+  let exportPreviewMode = 'page'; // 'page' (Google Docs-style) | 'flow'
+  function updateExportModeButtons() {
+    const bPage = document.getElementById('btnExpModePage');
+    const bFlow = document.getElementById('btnExpModeFlow');
+    const wrap = document.getElementById('typesetPreviewWrap');
+    const pv = document.getElementById('typesetPreview');
+    const isPage = exportPreviewMode === 'page';
+    if (bPage) {
+      bPage.style.background = isPage ? 'var(--accent)' : 'transparent';
+      bPage.style.color = isPage ? '#0b0d10' : 'var(--text-soft)';
+      bPage.style.fontWeight = isPage ? '700' : '500';
+    }
+    if (bFlow) {
+      bFlow.style.background = !isPage ? 'var(--accent)' : 'transparent';
+      bFlow.style.color = !isPage ? '#0b0d10' : 'var(--text-soft)';
+      bFlow.style.fontWeight = !isPage ? '700' : '500';
+    }
+    if (wrap) wrap.classList.toggle('gdocs-desk', isPage);
+    if (pv) pv.classList.toggle('gdocs-page-mode', isPage);
   }
 
   function renderBookTypesetPreview() {
@@ -6994,11 +7624,64 @@ Use the **Image** button in the toolbar above to insert your author photo.
     state.publisher = opts.publisher;
     state.edition = opts.edition;
     state.isbn = opts.isbn;
-    const toc = computeTocEntries(items, w, h, m, opts);
+    updateExportModeButtons();
     const wc = items.filter(i => i.type !== 'part').reduce((s, c) => s + countWords(c.content), 0);
-    const totalEstPages = (opts.titlePage ? 1 : 0) + (opts.copyrightPage ? 1 : 0) + (opts.toc ? 1 : 0) + toc.reduce((s, t) => s + t.span, 0);
-    document.getElementById('exportMeta').textContent = `${items.length} sections · ${wc.toLocaleString()} words · ~${totalEstPages} pages`;
     if (typeof applyBookStylePreviewCss === 'function') applyBookStylePreviewCss();
+
+    // Google Docs-style Page Mode preview using the REAL DOM paginator
+    if (exportPreviewMode === 'page' && typeof buildPaginatedBookForPrint === 'function') {
+      const paginated = buildPaginatedBookForPrint();
+      const pv = document.getElementById('typesetPreview');
+      const wrap = document.getElementById('typesetPreviewWrap');
+      if (paginated && pv) {
+        const topCm = Number.isFinite(mt) ? mt : m;
+        const rightCm = Number.isFinite(mr) ? mr : m;
+        const bottomCm = Number.isFinite(mb) ? mb : m;
+        const leftCm = Number.isFinite(ml) ? ml : m;
+        const PX_PER_CM = 96 / 2.54;
+        const fullWpx = w * PX_PER_CM;
+        const fullHpx = h * PX_PER_CM;
+        const availW = Math.max(260, (wrap?.clientWidth || window.innerWidth) - 40);
+        const maxDeskW = Math.min(availW, 680);
+        const scale = Math.min(1.0, maxDeskW / fullWpx);
+        const scaledW = Math.round(fullWpx * scale);
+        const scaledH = Math.round(fullHpx * scale);
+        const alignCss = opts.align === 'left' ? 'left' : 'justify';
+        const indentCss = opts.indentMm > 0 ? `${opts.indentMm}mm` : '0';
+        const gapCss = opts.paraGapPt > 0 ? `${opts.paraGapPt}pt` : '0';
+        const lineH = opts.lineHeight || 1.35;
+        const fontPt = opts.fontPt || 11;
+
+        const tmp = document.createElement('div');
+        tmp.innerHTML = paginated.html;
+        const pageEls = Array.from(tmp.querySelectorAll('.book-sheet.print-page'));
+        const total = pageEls.length;
+        const outHtml = pageEls.map((el, idx) => {
+          return `<div class="gdocs-page-outer">
+            <div class="gdocs-page-zoom-box" style="width:${scaledW}px;height:${scaledH}px;">
+              <div class="gdocs-page-paper" style="width:${fullWpx.toFixed(1)}px;height:${fullHpx.toFixed(1)}px;padding:${topCm}cm ${rightCm}cm ${bottomCm}cm ${leftCm}cm;transform:scale(${scale.toFixed(4)});font-size:${fontPt}pt;line-height:${lineH};">
+                ${el.outerHTML}
+              </div>
+            </div>
+            <div class="gdocs-page-label">Page ${idx + 1} of ${total}</div>
+          </div>`;
+        }).join('');
+        pv.innerHTML = outHtml || '<div class="text-center text-xs py-12" style="color:#44403c;">No pages to preview yet.</div>';
+        // Apply live typography overrides to page paragraphs cleanly
+        pv.querySelectorAll('.gdocs-page-paper p:not(.no-indent):not(.cont-para)').forEach(p => {
+          p.style.textAlign = alignCss;
+          p.style.textIndent = indentCss;
+          p.style.marginBottom = gapCss;
+          p.style.lineHeight = String(lineH);
+        });
+        document.getElementById('exportMeta').textContent = `${items.length} sections · ${wc.toLocaleString()} words · ${total} exact pages (Page Mode)`;
+        return;
+      }
+    }
+
+    const toc = computeTocEntries(items, w, h, m, opts);
+    const totalEstPages = (opts.titlePage ? 1 : 0) + (opts.copyrightPage ? 1 : 0) + (opts.toc ? 1 : 0) + toc.reduce((s, t) => s + t.span, 0);
+    document.getElementById('exportMeta').textContent = `${items.length} sections · ${wc.toLocaleString()} words · ~${totalEstPages} est. pages (exact on PDF export)`;
 
     const scale = Math.min(520 / w, 30);
     const sheetStyle = `max-width:${Math.round(w * scale)}px; padding:${Math.round((mt ?? m) * scale * 0.65)}px ${Math.round((mr ?? m) * scale * 0.65)}px ${Math.round((mb ?? m) * scale * 0.65)}px ${Math.round((ml ?? m) * scale * 0.65)}px; min-height:${Math.round(h * scale * 0.58)}px;`;
@@ -8231,10 +8914,32 @@ ${imgContentTypes}
     dialogCallback = null;
   }
 
-  // FOCUS MODE & MOBILE DRAWERS
+  // FOCUS MODE (3 modes: 0=Normal, 1=Focus, 2=Pure Text Zen) & MOBILE DRAWERS
+  let focusLevel = 0;
+  function setFocusLevel(lvl, silent) {
+    const clamped = Math.max(0, Math.min(2, Number(lvl) || 0));
+    focusLevel = clamped;
+    document.body.classList.toggle('focus-mode', clamped >= 1);
+    document.body.classList.toggle('zen-text-mode', clamped === 2);
+    document.querySelectorAll('#exitFocusPill [data-focus-lvl]').forEach(btn => {
+      const active = Number(btn.dataset.focusLvl) === clamped;
+      btn.classList.toggle('active', active);
+    });
+    const hdrBtn = document.getElementById('btnFocusMode');
+    if (hdrBtn) {
+      hdrBtn.style.color = clamped > 0 ? 'var(--accent)' : '';
+    }
+    if (!silent) {
+      const labels = ['Normal mode', 'Focus mode (editor visible)', 'Text-only mode (editor hidden)'];
+      toast(labels[clamped]);
+    }
+    if (activeView === 'board' && typeof resizeBoardCanvas === 'function') {
+      if (typeof renderBoardPicker === 'function') renderBoardPicker();
+    requestAnimationFrame(() => resizeBoardCanvas());
+    }
+  }
   function toggleFocusMode() {
-    document.body.classList.toggle('focus-mode');
-    toast(document.body.classList.contains('focus-mode') ? 'Focus mode on' : 'Focus mode off');
+    setFocusLevel((focusLevel + 1) % 3);
   }
 
   function closeMobileDrawers() {
@@ -8297,6 +9002,51 @@ ${imgContentTypes}
       renderPsCoverPreview();
       document.getElementById('projSettingsModal').classList.remove('hidden');
     }
+
+  // Shared scope bridge so outer callers (Command Palette, PDF export, Backup/Restore, Clear Keys, Ask-AI FAB)
+  // can invoke helpers defined inside bindEvents() without ReferenceError or silent no-ops.
+  const _skScope = {
+    openAiModal: null,
+    openBulkImportModal: null,
+    openHelpModal: null,
+    exportBookNativePdf: null,
+    flushPendingSave: null,
+    applyRestoredBackupPayload: null,
+    applyBookStylePreviewCss: null,
+    updateDrvStatusUI: null,
+    updateAiProviderUI: null,
+    clearRuntimeSecrets: null
+  };
+  function openAiModal(preferredMode = null) {
+    return typeof _skScope.openAiModal === 'function' ? _skScope.openAiModal(preferredMode) : undefined;
+  }
+  function openBulkImportModal() {
+    return typeof _skScope.openBulkImportModal === 'function' ? _skScope.openBulkImportModal() : undefined;
+  }
+  function openHelpModal(tabKey = 'start') {
+    return typeof _skScope.openHelpModal === 'function' ? _skScope.openHelpModal(tabKey) : undefined;
+  }
+  async function exportBookNativePdf() {
+    return typeof _skScope.exportBookNativePdf === 'function' ? _skScope.exportBookNativePdf() : undefined;
+  }
+  function flushPendingSave() {
+    return typeof _skScope.flushPendingSave === 'function' ? _skScope.flushPendingSave() : undefined;
+  }
+  async function applyRestoredBackupPayload(parsed, label = 'Backup') {
+    return typeof _skScope.applyRestoredBackupPayload === 'function' ? _skScope.applyRestoredBackupPayload(parsed, label) : undefined;
+  }
+  function applyBookStylePreviewCss() {
+    return typeof _skScope.applyBookStylePreviewCss === 'function' ? _skScope.applyBookStylePreviewCss() : undefined;
+  }
+  function updateDrvStatusUI() {
+    return typeof _skScope.updateDrvStatusUI === 'function' ? _skScope.updateDrvStatusUI() : undefined;
+  }
+  function updateAiProviderUI() {
+    return typeof _skScope.updateAiProviderUI === 'function' ? _skScope.updateAiProviderUI() : undefined;
+  }
+  function clearRuntimeSecrets() {
+    return typeof _skScope.clearRuntimeSecrets === 'function' ? _skScope.clearRuntimeSecrets() : undefined;
+  }
 
   function bindEvents() {
     // Mobile Bottom Nav Bar
@@ -9115,6 +9865,14 @@ ${imgContentTypes}
       });
     }
     document.getElementById('exportClose').addEventListener('click', () => document.getElementById('exportModal').classList.add('hidden'));
+    document.getElementById('btnExpModePage')?.addEventListener('click', () => {
+      exportPreviewMode = 'page';
+      renderBookTypesetPreview();
+    });
+    document.getElementById('btnExpModeFlow')?.addEventListener('click', () => {
+      exportPreviewMode = 'flow';
+      renderBookTypesetPreview();
+    });
     document.getElementById('exportModal').addEventListener('click', (e) => {
       if (e.target.id === 'exportModal') e.target.classList.add('hidden');
     });
@@ -9747,12 +10505,10 @@ ${imgContentTypes}
 
     // Full-Unicode Print PDF (uses Chrome/Safari native PDF engine -> Hindi & 作者 render cleanly!)
     function buildNativePdfHtml() {
-      if (typeof renderBookTypesetPreview === 'function') {
-        renderBookTypesetPreview();
-      }
       const { w, h, m, mt, mb, ml, mr } = getExportDims();
       const opts = getBookFormatOpts();
-      const rawHtml = document.getElementById('typesetPreview')?.innerHTML || '';
+      const paginated = (typeof buildPaginatedBookForPrint === 'function') ? buildPaginatedBookForPrint() : null;
+      const rawHtml = paginated ? paginated.html : (document.getElementById('typesetPreview')?.innerHTML || '');
       if (!rawHtml.trim()) {
         return null;
       }
@@ -9771,17 +10527,18 @@ ${imgContentTypes}
   @page { size: ${w}cm ${h}cm; margin: ${topCm}cm ${rightCm}cm ${bottomCm}cm ${leftCm}cm; }
   html, body { margin: 0; padding: 0; background: #fff; color: #1f1b18; font-family: Georgia, "Noto Serif Devanagari", "Noto Serif JP", serif; font-size: ${fontPt}pt; line-height: ${lineH}; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   * { box-sizing: border-box; }
-  .book-sheet { background: #fff; color: #1f1b18; margin: 0; padding: 0; box-shadow: none; border-radius: 0; max-width: none; width: 100%; min-height: auto; display: block; page-break-after: always; break-after: page; }
+  .book-sheet { background: #fff; color: #1f1b18; margin: 0; padding: 0; box-shadow: none; border-radius: 0; max-width: none; width: 100%; min-height: auto; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; break-after: page; overflow: hidden; }
   .book-sheet:last-child { page-break-after: auto; break-after: auto; }
+  .print-page-body { flex: 1 1 auto; overflow: hidden; }
   .chapter-kicker { text-align: center; text-transform: uppercase; letter-spacing: .2em; font-size: 9.5pt; color: #b45309; font-family: sans-serif; margin: 0 0 6pt; }
-  h1, h2, h3 { text-align: center; font-weight: 700; page-break-after: avoid; break-after: avoid; }
+  h1, h2, h3 { text-align: center; font-weight: 700; margin: 0 0 12pt; page-break-after: avoid; break-after: avoid; }
   p { text-align: ${alignCss}; text-indent: ${indentCss}; margin: 0 0 ${gapCss}; line-height: ${lineH}; orphans: 2; widows: 2; }
-  p:first-of-type, h1 + p, h2 + p, h3 + p, .chapter-kicker + p { text-indent: 0; }
+  p.no-indent, p.cont-para, p:first-of-type, h1 + p, h2 + p, h3 + p, .chapter-kicker + p { text-indent: 0; }
   .toc-row { display: flex; align-items: baseline; gap: 6px; font-size: 11pt; line-height: 1.85; page-break-inside: avoid; break-inside: avoid; }
   .toc-row.toc-part { font-weight: 700; color: #b45309; margin-top: 10pt; text-transform: uppercase; font-size: 9.5pt; letter-spacing: .08em; }
   .toc-dots { flex: 1; border-bottom: 1px dotted #a8a29e; position: relative; top: -3px; }
   .book-running-hdr { display: flex; justify-content: space-between; font-family: sans-serif; font-size: 8.5pt; letter-spacing: .12em; text-transform: uppercase; color: #78716c; border-bottom: 1px solid #e7e5e4; padding-bottom: 4pt; margin-bottom: 12pt; }
-  .book-running-ftr { text-align: center; font-size: 9.5pt; color: #78716c; border-top: 1px solid #e7e5e4; padding-top: 6pt; margin-top: 14pt; }
+  .book-running-ftr { text-align: center; font-size: 9.5pt; color: #78716c; border-top: 1px solid #e7e5e4; padding-top: 6pt; margin-top: 14pt; flex: 0 0 auto; }
   img { max-width: 100%; height: auto; page-break-inside: avoid; break-inside: avoid; }
   figure { margin: 10pt 0; page-break-inside: avoid; break-inside: avoid; }
 </style></head><body>${rawHtml}</body></html>`;
@@ -9792,6 +10549,7 @@ ${imgContentTypes}
         title: opts.title || 'Book',
         widthCm: w,
         heightCm: h,
+        totalPages: paginated ? paginated.totalPages : undefined,
         dpi: 300
       };
     }
@@ -9800,6 +10558,9 @@ ${imgContentTypes}
       const btn = document.getElementById('btnNativePdfExport');
       const labelSpan = btn ? btn.querySelector('span') : null;
       const origLabel = labelSpan ? labelSpan.textContent : '';
+      if (typeof waitForBookImagesReady === 'function') {
+        await waitForBookImagesReady(getBookFlowItems());
+      }
       const payload = buildNativePdfHtml();
       if (!payload) {
         toast('Nothing to export yet — add chapters first.');
@@ -9848,36 +10609,50 @@ ${imgContentTypes}
     }
 
     function exportPrintableHtmlForPdf() {
-      const { w, h, m } = getExportDims();
+      const { w, h, m, mt, mb, ml, mr } = getExportDims();
       const opts = getBookFormatOpts();
-      const rawHtml = document.getElementById('typesetPreview')?.innerHTML || '';
+      const paginated = (typeof buildPaginatedBookForPrint === 'function') ? buildPaginatedBookForPrint() : null;
+      const rawHtml = paginated ? paginated.html : (document.getElementById('typesetPreview')?.innerHTML || '');
       if (!rawHtml.trim()) {
         toast('Nothing to print yet — add chapters first.');
         return;
       }
+      const topCm = Number.isFinite(mt) ? mt : m;
+      const rightCm = Number.isFinite(mr) ? mr : m;
+      const bottomCm = Number.isFinite(mb) ? mb : m;
+      const leftCm = Number.isFinite(ml) ? ml : m;
+      const alignCss = opts.align === 'left' ? 'left' : 'justify';
+      const indentCss = opts.indentMm > 0 ? `${opts.indentMm}mm` : '0';
+      const gapCss = opts.paraGapPt > 0 ? `${opts.paraGapPt}pt` : '0';
+      const lineH = opts.lineHeight || 1.35;
       const printBar = `<div class="no-print" style="position:sticky;top:0;z-index:99;background:#111827;color:#f9fafb;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:Inter,sans-serif;font-size:13px;border-bottom:1px solid #374151;">
         <span><strong>${escapeHtml(opts.title)}</strong> — Open in Chrome → Print → Save as PDF</span>
         <button onclick="window.print()" style="background:#f59e0b;color:#0b0d10;border:none;border-radius:8px;padding:7px 14px;font-weight:600;cursor:pointer;">Print / Save PDF</button>
       </div>`;
       const fullHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(opts.title)} — Print PDF</title>
 <style>
-  @page { size: ${w}cm ${h}cm; margin: ${m}cm; }
-  body { margin: 0; padding: 0 0 24px; font-family: Georgia, "Noto Serif Devanagari", "Noto Serif JP", serif; font-size: ${opts.fontPt}pt; line-height: 1.72; color: #1f1b18; background: #ece8e0; }
-  .book-sheet { background: #fcfaf5; color: #1f1b18; max-width: ${w}cm; margin: 18px auto; padding: ${m}cm; box-sizing: border-box; border-radius: 4px; box-shadow: 0 8px 28px rgba(0,0,0,.14); page-break-after: always; }
-  .chapter-kicker { text-align: center; text-transform: uppercase; letter-spacing: .2em; font-size: 10px; color: #b45309; font-family: sans-serif; }
-  h1 { text-align: center; font-weight: 700; }
-  p { text-align: justify; text-indent: 1.4em; margin: 0 0 .75em; }
-  p:first-of-type { text-indent: 0; }
-  .toc-row { display: flex; align-items: baseline; gap: 6px; font-size: 13px; line-height: 1.9; }
-  .toc-row.toc-part { font-weight: 700; color: #b45309; margin-top: 10px; text-transform: uppercase; font-size: 11px; letter-spacing: .08em; }
+  @page { size: ${w}cm ${h}cm; margin: ${topCm}cm ${rightCm}cm ${bottomCm}cm ${leftCm}cm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 0 0 24px; font-family: Georgia, "Noto Serif Devanagari", "Noto Serif JP", serif; font-size: ${opts.fontPt}pt; line-height: ${lineH}; color: #1f1b18; background: #ece8e0; }
+  .book-sheet { background: #fcfaf5; color: #1f1b18; width: ${w}cm; margin: 18px auto; padding: ${topCm}cm ${rightCm}cm ${bottomCm}cm ${leftCm}cm; box-sizing: border-box; border-radius: 4px; box-shadow: 0 8px 28px rgba(0,0,0,.14); display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; break-after: page; overflow: hidden; }
+  .book-sheet.print-page { height: ${h}cm !important; }
+  .print-page-body { flex: 1 1 auto; overflow: hidden; }
+  .chapter-kicker { text-align: center; text-transform: uppercase; letter-spacing: .2em; font-size: 9.5pt; color: #b45309; font-family: sans-serif; margin: 0 0 6pt; }
+  h1, h2, h3 { text-align: center; font-weight: 700; margin: 0 0 12pt; }
+  p { text-align: ${alignCss}; text-indent: ${indentCss}; margin: 0 0 ${gapCss}; line-height: ${lineH}; }
+  p.no-indent, p.cont-para, p:first-of-type, h1 + p, h2 + p, h3 + p, .chapter-kicker + p { text-indent: 0; }
+  .toc-row { display: flex; align-items: baseline; gap: 6px; font-size: 11pt; line-height: 1.85; page-break-inside: avoid; break-inside: avoid; }
+  .toc-row.toc-part { font-weight: 700; color: #b45309; margin-top: 10pt; text-transform: uppercase; font-size: 9.5pt; letter-spacing: .08em; }
   .toc-dots { flex: 1; border-bottom: 1px dotted #a8a29e; position: relative; top: -3px; }
-  .book-running-hdr { display: flex; justify-content: space-between; font-family: sans-serif; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #a8a29e; border-bottom: 1px solid #ede8de; padding-bottom: 4px; margin-bottom: 16px; }
-  .book-running-ftr { text-align: center; font-size: 11px; color: #78716c; border-top: 1px solid #ede8de; padding-top: 6px; margin-top: 20px; }
+  .book-running-hdr { display: flex; justify-content: space-between; font-family: sans-serif; font-size: 8.5pt; letter-spacing: .12em; text-transform: uppercase; color: #78716c; border-bottom: 1px solid #e7e5e4; padding-bottom: 4pt; margin-bottom: 12pt; }
+  .book-running-ftr { text-align: center; font-size: 9.5pt; color: #78716c; border-top: 1px solid #e7e5e4; padding-top: 6pt; margin-top: 14pt; flex: 0 0 auto; }
   img { max-width: 100%; height: auto; }
+  figure { margin: 10pt 0; page-break-inside: avoid; break-inside: avoid; }
   @media print {
     .no-print { display: none !important; }
     html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; width: 100% !important; }
     .book-sheet { background: #fff !important; box-shadow: none !important; margin: 0 !important; border-radius: 0 !important; max-width: none !important; width: 100% !important; min-height: auto !important; padding: 0 !important; page-break-after: always !important; break-after: page !important; }
+    .book-sheet.print-page { height: ${Math.max(4.5, +((h - topCm - bottomCm) - 0.06).toFixed(3))}cm !important; }
     .book-sheet:last-child { page-break-after: auto !important; break-after: auto !important; }
   }
 </style></head><body>${printBar}${rawHtml}</body></html>`;
@@ -12781,7 +13556,7 @@ ${imgContentTypes}
         e.preventDefault();
         toggleFocusMode();
       } else if (e.key === 'Escape') {
-        ['cmdModal', 'exportModal', 'newBookModal', 'projExportModal', 'imageModal', 'historyModal', 'driveModal', 'aiModal', 'settingsModal', 'tasksModal', 'helpModal', 'bulkImportModal', 'backupSaveModal', 'projSettingsModal', 'typeDeleteModal', 'findReplaceModal', 'templateModal', 'moveDocModal', 'shareModal', 'sprintModal'].forEach(id => {
+        ['cmdModal', 'exportModal', 'newBookModal', 'projExportModal', 'imageModal', 'historyModal', 'driveModal', 'aiModal', 'settingsModal', 'tasksModal', 'helpModal', 'bulkImportModal', 'backupSaveModal', 'projSettingsModal', 'typeDeleteModal', 'findReplaceModal', 'templateModal', 'moveDocModal', 'shareModal', 'sprintModal', 'newBoardModal'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.classList.add('hidden');
         });
@@ -12799,7 +13574,29 @@ ${imgContentTypes}
       }
       if (activeView === 'graph') initGraph();
       if (activeView === 'board' && typeof resizeBoardCanvas === 'function') resizeBoardCanvas();
+      const expMod = document.getElementById('exportModal');
+      if (expMod && !expMod.classList.contains('hidden') && exportPreviewMode === 'page') renderBookTypesetPreview();
     });
+
+    // Expose closure-scoped helpers to outer IIFE callers
+    _skScope.openAiModal = openAiModal;
+    _skScope.openBulkImportModal = openBulkImportModal;
+    _skScope.openHelpModal = openHelpModal;
+    _skScope.exportBookNativePdf = exportBookNativePdf;
+    _skScope.flushPendingSave = flushPendingSave;
+    _skScope.applyRestoredBackupPayload = applyRestoredBackupPayload;
+    _skScope.applyBookStylePreviewCss = applyBookStylePreviewCss;
+    _skScope.updateDrvStatusUI = updateDrvStatusUI;
+    _skScope.updateAiProviderUI = updateAiProviderUI;
+    _skScope.clearRuntimeSecrets = () => {
+      if (typeof aiStore !== 'undefined' && aiStore) {
+        aiStore = { activeId: '', keys: [], autoFallback: aiStore.autoFallback !== false, autoRoute: aiStore.autoRoute !== false };
+      }
+      drvAccessToken = null;
+      drvUserProfile = null;
+      try { updateDrvStatusUI(); } catch (_) {}
+      try { updateAiProviderUI(); } catch (_) {}
+    };
   }
 
 
@@ -12821,18 +13618,159 @@ ${imgContentTypes}
   let boardActiveStroke = null;
   let boardLastTap = { id: null, time: 0 };
 
-  function ensureBoardState() {
-    if (!state) return { strokes: [], items: [], view: { x: 0, y: 0, zoom: 1 } };
-    if (!state.board || typeof state.board !== 'object') {
-      state.board = { strokes: [], items: [], view: { x: 0, y: 0, zoom: 1 } };
+  function ensureBoardObjectShape(b) {
+    if (!b || typeof b !== 'object') b = {};
+    if (!b.id) b.id = 'board-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+    if (!b.name) b.name = 'Main Board';
+    if (!Array.isArray(b.strokes)) b.strokes = [];
+    if (!Array.isArray(b.items)) b.items = [];
+    if (!Array.isArray(b.links)) b.links = [];
+    if (!b.view || typeof b.view !== 'object') b.view = { x: 0, y: 0, zoom: 1 };
+    if (typeof b.view.zoom !== 'number' || !Number.isFinite(b.view.zoom)) b.view.zoom = 1;
+    if (typeof b.view.x !== 'number' || !Number.isFinite(b.view.x)) b.view.x = 0;
+    if (typeof b.view.y !== 'number' || !Number.isFinite(b.view.y)) b.view.y = 0;
+    return b;
+  }
+
+  function ensureBoardStore() {
+    if (!state) return [];
+    if (!Array.isArray(state.boards) || !state.boards.length) {
+      const legacy = (state.board && typeof state.board === 'object') ? state.board : {};
+      const mainBoard = ensureBoardObjectShape({
+        id: legacy.id || 'board-main',
+        name: legacy.name || 'Main Board',
+        charId: legacy.charId || null,
+        strokes: Array.isArray(legacy.strokes) ? legacy.strokes : [],
+        items: Array.isArray(legacy.items) ? legacy.items : [],
+        links: Array.isArray(legacy.links) ? legacy.links : [],
+        view: (legacy.view && typeof legacy.view === 'object') ? legacy.view : { x: 0, y: 0, zoom: 1 },
+        updatedAt: legacy.updatedAt || Date.now()
+      });
+      state.boards = [mainBoard];
+      state.activeBoardId = mainBoard.id;
+      state.board = mainBoard;
+    } else {
+      state.boards = state.boards.map(b => ensureBoardObjectShape(b));
+      let active = state.boards.find(b => b.id === state.activeBoardId);
+      if (!active) {
+        active = state.boards[0];
+        state.activeBoardId = active.id;
+      }
+      state.board = active;
     }
-    if (!Array.isArray(state.board.strokes)) state.board.strokes = [];
-    if (!Array.isArray(state.board.items)) state.board.items = [];
-    if (!Array.isArray(state.board.links)) state.board.links = [];
-    if (!state.board.view || typeof state.board.view !== 'object') state.board.view = { x: 0, y: 0, zoom: 1 };
-    if (typeof state.board.view.zoom !== 'number' || !Number.isFinite(state.board.view.zoom)) state.board.view.zoom = 1;
-    if (typeof state.board.view.x !== 'number' || !Number.isFinite(state.board.view.x)) state.board.view.x = 0;
-    if (typeof state.board.view.y !== 'number' || !Number.isFinite(state.board.view.y)) state.board.view.y = 0;
+    return state.boards;
+  }
+
+  function updateBoardStatsBadge() {
+    const badge = document.getElementById('boardStatsBadge');
+    if (!badge) return;
+    const b = ensureBoardState();
+    const imgCount = (b.items || []).filter(it => it.kind === 'image').length;
+    const itemCount = (b.items || []).length;
+    badge.textContent = imgCount ? `${itemCount} items · ${imgCount} img` : `${itemCount} items`;
+  }
+
+  function renderBoardPicker() {
+    const sel = document.getElementById('boardPicker');
+    const delBtn = document.getElementById('btnBoardDeleteBoard');
+    if (!sel) return;
+    const boards = ensureBoardStore();
+    sel.innerHTML = boards.map(b => {
+      const prefix = b.charId ? '👤 ' : '📌 ';
+      return `<option value="${escapeHtml(b.id)}"${b.id === state.activeBoardId ? ' selected' : ''}>${prefix}${escapeHtml(b.name)}</option>`;
+    }).join('');
+    if (delBtn) {
+      delBtn.disabled = boards.length <= 1;
+      delBtn.style.opacity = boards.length <= 1 ? '0.45' : '1';
+    }
+    updateBoardStatsBadge();
+  }
+
+  function switchActiveBoard(boardId) {
+    const boards = ensureBoardStore();
+    const target = boards.find(b => b.id === boardId);
+    if (!target) return;
+    state.activeBoardId = target.id;
+    state.board = target;
+    boardSelectedId = null;
+    boardLinkFromId = null;
+    boardUndoStack = [];
+    renderBoardPicker();
+    updateBoardZoomLabel();
+    updateBoardSelectionUI();
+    if (typeof renderBoard === 'function') renderBoard();
+    saveState();
+    toast(`Opened board: ${target.name}`);
+  }
+
+  function createPlanningBoard(name, charId = null) {
+    const clean = String(name || '').trim();
+    if (!clean) { toast('Enter a board name first'); return null; }
+    const boards = ensureBoardStore();
+    if (charId) {
+      const existing = boards.find(b => b.charId === charId);
+      if (existing) {
+        switchActiveBoard(existing.id);
+        return existing;
+      }
+    }
+    const newBoard = ensureBoardObjectShape({
+      id: 'board-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      name: clean,
+      charId: charId || null,
+      strokes: [],
+      items: [],
+      links: [],
+      view: { x: 0, y: 0, zoom: 1 },
+      updatedAt: Date.now()
+    });
+    boards.push(newBoard);
+    state.activeBoardId = newBoard.id;
+    state.board = newBoard;
+    boardSelectedId = null;
+    boardLinkFromId = null;
+    boardUndoStack = [];
+    renderBoardPicker();
+    updateBoardZoomLabel();
+    updateBoardSelectionUI();
+    if (typeof renderBoard === 'function') renderBoard();
+    saveState();
+    toast(`Created board: ${clean}`);
+    return newBoard;
+  }
+
+  function openNewBoardModal() {
+    const modal = document.getElementById('newBoardModal');
+    const list = document.getElementById('newBoardCharList');
+    const input = document.getElementById('newBoardNameInput');
+    if (!modal || !list) return;
+    const boards = ensureBoardStore();
+    const chars = (state.docs || []).filter(d => d.type === 'character');
+    if (!chars.length) {
+      list.innerHTML = `<div class="text-xs py-3 text-center rounded-lg border border-dashed" style="border-color: var(--border); color: var(--text-muted);">No Character docs yet — create a Character in your book or type a custom board name above.</div>`;
+    } else {
+      list.innerHTML = chars.map(c => {
+        const hasBoard = boards.some(b => b.charId === c.id);
+        return `<button type="button" data-pick-char-board="${escapeHtml(c.id)}" data-pick-char-name="${escapeHtml(c.title || 'Character')}" class="w-full text-left px-3 py-2 rounded-lg border text-xs flex items-center justify-between hover:bg-white/10 transition-colors" style="border-color: var(--border); background: var(--bg-elev); color: var(--text);">
+          <span class="truncate">👤 ${escapeHtml(c.title || 'Untitled Character')}</span>
+          <span class="text-[10px] shrink-0" style="color: ${hasBoard ? '#34d399' : 'var(--accent)'};">${hasBoard ? 'Open Board' : '+ Create'}</span>
+        </button>`;
+      }).join('');
+      list.querySelectorAll('[data-pick-char-board]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          createPlanningBoard(btn.dataset.pickCharName, btn.dataset.pickCharBoard);
+          modal.classList.add('hidden');
+        });
+      });
+    }
+    if (input) input.value = '';
+    modal.classList.remove('hidden');
+    if (input) setTimeout(() => input.focus(), 40);
+  }
+
+  function ensureBoardState() {
+    if (!state) return { id: 'board-main', name: 'Main Board', strokes: [], items: [], links: [], view: { x: 0, y: 0, zoom: 1 } };
+    ensureBoardStore();
     return state.board;
   }
 
@@ -13353,6 +14291,7 @@ ${imgContentTypes}
           const id = uid('bi');
           const src = (typeof mediaSave === 'function') ? ('img:' + mediaId) : dataUrl;
           ensureBoardState().items.push({ id, kind: 'image', x: c.x - dw / 2, y: c.y - dh / 2, w: dw, h: dh, src, pinned: false });
+        if (typeof updateBoardStatsBadge === 'function') updateBoardStatsBadge();
           boardSelectedId = id;
           setBoardTool('move');
           updateBoardSelectionUI();
@@ -13396,6 +14335,62 @@ ${imgContentTypes}
 
     document.getElementById('btnBoardAddText')?.addEventListener('click', () => addBoardTextAtCenter('card'));
     document.getElementById('btnBoardAddSticky')?.addEventListener('click', () => addBoardTextAtCenter('sticky'));
+    document.getElementById('boardPicker')?.addEventListener('change', (e) => switchActiveBoard(e.target.value));
+    document.getElementById('btnBoardNew')?.addEventListener('click', openNewBoardModal);
+    document.getElementById('newBoardClose')?.addEventListener('click', () => document.getElementById('newBoardModal')?.classList.add('hidden'));
+    document.getElementById('btnCreateCustomBoard')?.addEventListener('click', () => {
+      const inp = document.getElementById('newBoardNameInput');
+      if (createPlanningBoard(inp ? inp.value : '')) {
+        document.getElementById('newBoardModal')?.classList.add('hidden');
+      }
+    });
+    document.getElementById('newBoardNameInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        if (createPlanningBoard(e.target.value)) {
+          document.getElementById('newBoardModal')?.classList.add('hidden');
+        }
+      }
+    });
+    document.getElementById('btnBoardSave')?.addEventListener('click', () => {
+      const b = ensureBoardState();
+      b.updatedAt = Date.now();
+      updateBoardStatsBadge();
+      saveState();
+      const imgs = (b.items || []).filter(it => it.kind === 'image').length;
+      toast(`Saved "${b.name}" (${(b.items || []).length} items, ${imgs} images)`);
+    });
+    document.getElementById('btnBoardRename')?.addEventListener('click', () => {
+      const b = ensureBoardState();
+      openDialog('Rename Board', `Enter a new name for "${b.name || 'Board'}":`, 'text', b.name || 'Board', (val) => {
+        const next = String(val || '').trim();
+        if (!next) return;
+        b.name = next;
+        b.updatedAt = Date.now();
+        renderBoardPicker();
+        saveState();
+        toast(`Renamed to "${b.name}"`);
+      });
+    });
+    document.getElementById('btnBoardDeleteBoard')?.addEventListener('click', () => {
+      const boards = ensureBoardStore();
+      if (boards.length <= 1) { toast('Keep at least one board'); return; }
+      const b = ensureBoardState();
+      openDialog('Delete Board', `Delete board "${b.name}" and all of its images, notes, and drawings?`, null, '', () => {
+        const curBoards = ensureBoardStore();
+        if (curBoards.length <= 1) { toast('Keep at least one board'); return; }
+        state.boards = curBoards.filter(x => x.id !== b.id);
+        state.activeBoardId = state.boards[0].id;
+        state.board = state.boards[0];
+        boardSelectedId = null;
+        boardUndoStack = [];
+        renderBoardPicker();
+        updateBoardZoomLabel();
+        updateBoardSelectionUI();
+        if (typeof renderBoard === 'function') renderBoard();
+        saveState();
+        toast(`Deleted board "${b.name}"`);
+      });
+    });
     document.getElementById('btnBoardAddImg')?.addEventListener('click', () => document.getElementById('boardImgInput')?.click());
     document.getElementById('boardImgInput')?.addEventListener('change', (e) => {
       const f = e.target.files?.[0];
@@ -14058,7 +15053,10 @@ ${imgContentTypes}
 
     // Focus & Typewriter
     document.getElementById('btnFocusToggle').addEventListener('click', toggleFocusMode);
-    document.getElementById('exitFocusPill').addEventListener('click', toggleFocusMode);
+    document.querySelectorAll('#exitFocusPill [data-focus-lvl]').forEach(btn => {
+      btn.addEventListener('click', () => setFocusLevel(Number(btn.dataset.focusLvl)));
+    });
+    setFocusLevel(0, true);
     document.getElementById('btnTypewriter').addEventListener('click', toggleTypewriterMode);
     document.getElementById('docEditor').addEventListener('keyup', maybeCenterTypewriterCaret);
     document.getElementById('visualEditor').addEventListener('keyup', maybeCenterTypewriterCaret);
@@ -14589,13 +15587,7 @@ ${imgContentTypes}
       try {
         localStorage.removeItem(AI_KEYS_STORAGE);
         localStorage.removeItem(DRV_CLIENT_KEY);
-        if (typeof aiStore !== 'undefined' && aiStore) {
-          aiStore = { activeId: '', keys: [], autoFallback: aiStore.autoFallback !== false, autoRoute: aiStore.autoRoute !== false };
-        }
-        if (typeof drvAccessToken !== 'undefined') drvAccessToken = null;
-        if (typeof drvUserProfile !== 'undefined') drvUserProfile = null;
-        if (typeof updateDrvStatusUI === 'function') updateDrvStatusUI();
-        if (typeof updateAiProviderUI === 'function') updateAiProviderUI();
+        clearRuntimeSecrets();
       } catch {}
       toast('Saved API keys & Drive token cleared from memory & storage.');
     });
