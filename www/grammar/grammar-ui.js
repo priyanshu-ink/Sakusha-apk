@@ -6,7 +6,8 @@ const DEFAULT_CFG = {
   delayMs: 500,           // 100 - 5000
   displayMode: 'inline',  // 'inline' | 'sticky'
   showButtons: false,     // default read-only
-  sticky: { x: 16, y: 120, w: 260, h: 190 }
+  showExplanation: false, // default clean diff only
+  sticky: { x: 16, y: 120, w: 280, h: 190 }
 };
 
 function loadConfig() {
@@ -62,6 +63,37 @@ function escapeHtml(str = '') {
   return String(str).replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
   ));
+}
+
+// Poore active sentence ko ek saath inline diff ke saath render karta hai
+function buildSentenceDiffHtml(text, issues) {
+  if (!text) return '';
+  const sorted = [...issues]
+    .filter((it) => typeof it.start === 'number' && typeof it.end === 'number' && it.end >= it.start)
+    .sort((a, b) => a.start - b.start);
+
+  let html = '';
+  let cursor = 0;
+
+  for (const it of sorted) {
+    if (it.start < cursor) continue; // overlapping issue skip
+    html += escapeHtml(text.slice(cursor, it.start));
+    const orig = escapeHtml(text.slice(it.start, it.end) || it.original || '');
+
+    if (it.replacement === null) {
+      html += `<span class="sk-g-del">${orig}</span>`;
+    } else if (it.action === 'insert_after') {
+      html += `${orig}<span class="sk-g-add">${escapeHtml(it.replacement)}</span>`;
+    } else if (it.action === 'remove' || it.replacement === '') {
+      html += `<span class="sk-g-del">${orig}</span>`;
+    } else {
+      html += `<span class="sk-g-del">${orig}</span> <span class="sk-g-add">${escapeHtml(it.replacement)}</span>`;
+    }
+    cursor = it.end;
+  }
+
+  html += escapeHtml(text.slice(cursor));
+  return html;
 }
 
 export function createGrammarUI({ editorEl, onConfigChange, onAccepted }) {
@@ -187,6 +219,10 @@ export function createGrammarUI({ editorEl, onConfigChange, onAccepted }) {
       <span>Accept / Ignore Buttons</span>
       <input type="checkbox" data-k="showButtons">
     </div>
+    <div class="sk-g-row">
+      <span>Show Explanation</span>
+      <input type="checkbox" data-k="showExplanation">
+    </div>
     <div style="border-top:1px solid rgba(245,158,11,0.25);margin-top:8px;padding-top:8px;">
       <div class="sk-g-row" style="margin-bottom:6px;">
         <span>AI Model (CoEdIT-Small)</span>
@@ -235,8 +271,8 @@ export function createGrammarUI({ editorEl, onConfigChange, onAccepted }) {
         aiDlBtn.textContent = 'Download (~93 MB)';
         aiDelBtn.style.display = 'none';
       }
-    } catch {
-      aiStatusEl.textContent = 'Unavailable';
+    } catch (err) {
+      aiStatusEl.textContent = (err?.message || String(err)).slice(0, 45);
     }
   }
 
@@ -288,6 +324,7 @@ export function createGrammarUI({ editorEl, onConfigChange, onAccepted }) {
     panelEl.querySelector('[data-delay-row]').style.display = cfg.triggerMode === 'delay' ? 'flex' : 'none';
     panelEl.querySelector('[data-k="displayMode"]').value = cfg.displayMode;
     panelEl.querySelector('[data-k="showButtons"]').checked = cfg.showButtons;
+    panelEl.querySelector('[data-k="showExplanation"]').checked = cfg.showExplanation;
   }
   syncPanel();
 
@@ -394,18 +431,26 @@ export function createGrammarUI({ editorEl, onConfigChange, onAccepted }) {
     }
 
     const visible = items.filter((it) => !ignored.has(`${it.original}::${it.start}::${it.end}`));
+    const fullDiffHtml = target?.text ? buildSentenceDiffHtml(target.text, visible) : '';
 
     if (cfg.displayMode === 'sticky') {
       stickyEl.style.display = 'flex';
-      stickyBody.innerHTML = visible.length
+      if (!visible.length) {
+        stickyBody.innerHTML = `<div class="sk-g-empty">No suggestions in active chunk.</div>`;
+        return;
+      }
+      const headerDiff = fullDiffHtml
+        ? `<div class="sk-g-item" style="line-height:1.5;border-bottom:1px solid rgba(245,158,11,0.2);padding-bottom:6px;margin-bottom:6px;">${fullDiffHtml}</div>`
+        : '';
+      const detailsHtml = (cfg.showExplanation || cfg.showButtons)
         ? visible.map((it, i) => `
             <div class="sk-g-item">
-              <div><span class="sk-g-del">${escapeHtml(it.original)}</span>${it.replacement !== null ? ` → <span class="sk-g-add">${escapeHtml(it.replacement || '(remove)')}</span>` : ''}</div>
-              <div class="sk-g-msg">${escapeHtml(it.message)}</div>
+              ${cfg.showExplanation ? `<div class="sk-g-msg">${escapeHtml(it.message)}</div>` : `<div><span class="sk-g-del">${escapeHtml(it.original)}</span>${it.replacement !== null ? ` → <span class="sk-g-add">${escapeHtml(it.replacement || '(remove)')}</span>` : ''}</div>`}
               ${renderActionsHtml(it, i)}
             </div>
           `).join('')
-        : `<div class="sk-g-empty">No suggestions in active chunk.</div>`;
+        : '';
+      stickyBody.innerHTML = headerDiff + detailsHtml;
       bindActionClicks(stickyBody, visible);
       return;
     }
@@ -430,20 +475,19 @@ export function createGrammarUI({ editorEl, onConfigChange, onAccepted }) {
       }
     }
 
-    // Ghost suggestion card (first issue)
+    // Poora active sentence inline diff card (saari galtiyan ek saath)
     const first = visible[0];
     ghostEl.classList.toggle('is-interactive', cfg.showButtons);
     ghostEl.innerHTML = `
-      <div><span class="sk-g-del">${escapeHtml(first.original)}</span>${first.replacement !== null ? ` → <span class="sk-g-add">${escapeHtml(first.replacement || '(remove)')}</span>` : ''}</div>
-      <div class="sk-g-msg">${escapeHtml(first.message)}${visible.length > 1 ? ` (+${visible.length - 1} more)` : ''}</div>
+      <div style="line-height:1.5;max-width:min(90vw,340px);">${fullDiffHtml || `<span class="sk-g-del">${escapeHtml(first.original)}</span>${first.replacement !== null ? ` → <span class="sk-g-add">${escapeHtml(first.replacement || '(remove)')}</span>` : ''}`}</div>
+      ${cfg.showExplanation ? `<div class="sk-g-msg" style="margin-top:4px;">${escapeHtml(first.message)}</div>` : ''}
       ${renderActionsHtml(first, 0)}
     `;
     if (anchorRect && anchorRect.width > 0) {
-      ghostEl.style.left = `${Math.max(8, Math.min(window.innerWidth - 260, anchorRect.left))}px`;
-      ghostEl.style.top = `${Math.min(window.innerHeight - 90, anchorRect.bottom + 6)}px`;
+      ghostEl.style.left = `${Math.max(8, Math.min(window.innerWidth - 300, anchorRect.left))}px`;
+      ghostEl.style.top = `${Math.min(window.innerHeight - 110, anchorRect.bottom + 6)}px`;
       ghostEl.style.bottom = 'auto';
     } else {
-      // TEXTAREA ya fallback position
       ghostEl.style.left = '12px';
       ghostEl.style.top = 'auto';
       ghostEl.style.bottom = '128px';
