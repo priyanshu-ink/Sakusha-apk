@@ -12,6 +12,7 @@ export const COEDIT_FILES = [
   { name: 'encoder_model_quantized.onnx', url: `${BASE}/onnx/encoder_model_quantized.onnx` },
   { name: 'decoder_model_merged_quantized.onnx', url: `${BASE}/onnx/decoder_model_merged_quantized.onnx` },
   { name: 'tokenizer.json', url: `${BASE}/tokenizer.json` },
+  { name: 'tokenizer_config.json', url: `${BASE}/tokenizer_config.json` },
   { name: 'config.json', url: `${BASE}/config.json` },
   { name: 'generation_config.json', url: `${BASE}/generation_config.json` }
 ];
