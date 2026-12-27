@@ -110,6 +110,24 @@ jobs:
               f.write(html)
           PY
 
+      - name: Vendor Harper.js for offline grammar checking
+        run: |
+          rm -rf www/vendor/harper /tmp/harper-fetch
+          mkdir -p /tmp/harper-fetch www/vendor/harper
+          cd /tmp/harper-fetch
+          npm init -y > /dev/null
+          npm install --no-save harper.js@2.4.0
+          cp -r node_modules/harper.js/dist/* "$GITHUB_WORKSPACE/www/vendor/harper/"
+          rm -f "$GITHUB_WORKSPACE/www/vendor/harper/slimBinary.js" \
+                "$GITHUB_WORKSPACE/www/vendor/harper/slimBinaryInlined.js" \
+                "$GITHUB_WORKSPACE/www/vendor/harper/harper_wasm_slim_bg.wasm"
+          find "$GITHUB_WORKSPACE/www/vendor/harper" \( -name "*.d.ts" -o -name "*.map" \) -delete
+          cd "$GITHUB_WORKSPACE"
+          echo "=== Harper.js vendored files ==="
+          ls -lh www/vendor/harper/
+          echo "=== Imports in index.js ==="
+          grep -Eo "from ['\"][^'\"]+['\"]" www/vendor/harper/index.js | head -n 15 || true
+
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
