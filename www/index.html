@@ -1008,6 +1008,8 @@
         #typesetPreview .book-sheet blockquote + p {
           text-indent: 0 !important;
         }
+  <link rel="stylesheet" href="./grammar/grammar-ui.css">
+
       </style></head>
 <body class="flex flex-col" data-ed-font="serif" data-ed-width="normal" data-home-layout="grid3" data-home-continue="on" data-home-covers="on" data-home-projects="on" data-home-books="on">
 
@@ -1498,6 +1500,39 @@
           </footer>
         </div>
       </section>
+
+      <!-- module for grammar test-->
+      <script type="module">
+  import { createGrammarManager } from './grammar/grammar-manager.js';
+  import { createGrammarUI } from './grammar/grammar-ui.js';
+
+  const editorEl = document.querySelector('textarea, [contenteditable="true"]');
+  let ui, manager;
+
+  ui = createGrammarUI({
+    editorEl,
+    onConfigChange: (cfg) => manager.scheduleCheck(cfg),
+    onAccepted: () => manager.runCheck(ui.getConfig())
+  });
+
+  manager = createGrammarManager({
+    editorEl,
+    onResults: (items, target) => ui.render(items, target),
+    onError: (err) => console.warn('[Grammar]', err)
+  });
+
+  editorEl?.addEventListener('compositionstart', () => manager.setComposing(true));
+  editorEl?.addEventListener('compositionend', () => {
+    manager.setComposing(false);
+    manager.scheduleCheck(ui.getConfig());
+  });
+  editorEl?.addEventListener('input', () => manager.scheduleCheck(ui.getConfig()));
+  editorEl?.addEventListener('selectionchange', () => {
+    const cfg = ui.getConfig();
+    if (cfg.triggerMode === 'selection') manager.scheduleCheck(cfg);
+  });
+</script>
+
 
       <!-- VIEW 1: EDITOR (Reedsy + Notion Blocks + Obsidian WikiLinks) -->
       <section id="viewEditor" class="flex-1 flex-col min-h-0 relative flex">
