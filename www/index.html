@@ -16115,6 +16115,7 @@ ${imgContentTypes}
         const normalizedTarget = rawTarget
           ? { ...rawTarget, blockEl: rawTarget.blockEl || rawTarget.block }
           : rawTarget;
+        if (payload?.error) alert('AI error: ' + payload.error); // testing ke baad hata dena
         ui?.render(issues, normalizedTarget);
       },
       onError: (err) => console.warn('[Grammar]', err)
