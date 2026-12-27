@@ -969,6 +969,157 @@
   #aiModal button:disabled { opacity: 0.55; cursor: not-allowed; }
   #aiBatchList details > summary { list-style: none; }
   #aiBatchList details > summary::-webkit-details-marker { display: none; }
+
+  /* === SAKUSHA CHARACTER STUDIO (NATIVE MERGED MODULE) === */
+  .sk-chars-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 20px clamp(14px, 3vw, 28px) 84px; }
+  .sk-chars-inner { max-width: 1120px; margin: 0 auto; }
+  .sk-cast-hero {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding: 18px 22px; margin-bottom: 14px; border-radius: 16px;
+    border: 1px solid var(--border);
+    background: radial-gradient(520px 150px at 8% -20%, var(--accent-soft), transparent 70%),
+                radial-gradient(380px 140px at 96% 120%, rgba(251,113,133,0.12), transparent 72%),
+                var(--bg-elev);
+  }
+  .sk-cast-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sk-stat {
+    min-width: 72px; padding: 7px 11px; border-radius: 10px;
+    background: var(--bg-panel); border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 1px;
+  }
+  .sk-stat-v { font-size: 16px; font-weight: 700; line-height: 1.1; color: var(--text); font-family: ui-monospace, monospace; }
+  .sk-stat-l { font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+
+  .sk-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .sk-search-wrap { position: relative; flex: 1; min-width: 200px; max-width: 380px; }
+  .sk-search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+  .sk-search {
+    width: 100%; height: 34px; padding: 0 10px 0 32px; border-radius: 10px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    color: var(--text); font-size: 12.5px; outline: none;
+  }
+  .sk-search:focus { border-color: var(--accent-border); background: var(--bg-panel); }
+  .sk-sel {
+    height: 34px; max-width: 155px; padding: 0 9px; border-radius: 10px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    color: var(--text-soft); font-size: 11.5px; font-weight: 500; outline: none; cursor: pointer;
+  }
+  .sk-sel:focus { border-color: var(--accent-border); color: var(--text); }
+  .sk-seg { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--bg-elev); border: 1px solid var(--border); gap: 2px; }
+  .sk-seg-btn {
+    width: 28px; height: 28px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text-muted); transition: all 0.14s ease;
+  }
+  .sk-seg-btn.active { background: var(--bg-panel); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.25); }
+
+  .sk-role-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; }
+  .sk-role-bar::-webkit-scrollbar { display: none; }
+  .sk-role-pill {
+    flex-shrink: 0; padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 500;
+    color: var(--text-soft); border: 1px solid var(--border); background: transparent; cursor: pointer;
+  }
+  .sk-role-pill:hover { border-color: var(--border-strong); color: var(--text); background: var(--bg-elev); }
+  .sk-role-pill.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); font-weight: 600; }
+
+  .sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 12px; }
+  .sk-grid.is-list { grid-template-columns: 1fr; gap: 7px; }
+  .sk-ecard {
+    position: relative; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 15px 15px 12px; border-radius: 14px; background: var(--bg-panel); border: 1px solid var(--border);
+    cursor: pointer; overflow: hidden; transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .sk-ecard::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--tone-grad, var(--accent)); opacity: 0.78; }
+  .sk-ecard:hover { transform: translateY(-2px); border-color: var(--border-strong); box-shadow: 0 12px 28px rgba(0,0,0,0.28); }
+  .sk-ecard.is-selected { border-color: var(--accent-border); box-shadow: 0 0 0 1px var(--accent-border); }
+  .sk-ecard-top { display: flex; gap: 11px; align-items: flex-start; }
+  .sk-avatar {
+    width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 700; color: #fff; background: var(--tone-grad, var(--accent)); overflow: hidden;
+  }
+  .sk-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .sk-quote {
+    margin-top: 11px; padding-left: 10px; border-left: 2px solid var(--border-strong);
+    font-size: 12px; font-style: italic; line-height: 1.45; color: var(--text-soft);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 34px;
+  }
+  .sk-foot {
+    margin-top: 11px; padding-top: 9px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .sk-grid.is-list .sk-ecard { flex-direction: row; align-items: center; padding: 10px 14px; gap: 14px; }
+  .sk-grid.is-list .sk-ecard::before { top: 0; bottom: 0; right: auto; width: 3px; height: auto; }
+  .sk-grid.is-list .sk-quote { display: none; }
+  .sk-grid.is-list .sk-foot { margin-top: 0; padding-top: 0; border-top: none; }
+  .sk-grid.is-list .sk-avatar { width: 36px; height: 36px; border-radius: 10px; font-size: 15px; }
+
+  .sk-ghost-new {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    min-height: 142px; border-radius: 14px; border: 1.5px dashed var(--border-strong);
+    color: var(--text-muted); background: transparent; cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  .sk-ghost-new:hover { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+  .sk-grid.is-list .sk-ghost-new { min-height: 50px; flex-direction: row; }
+
+  .sk-table-wrap { border: 1px solid var(--border); border-radius: 13px; background: var(--bg-panel); overflow-x: auto; }
+  .sk-table { width: 100%; border-collapse: collapse; min-width: 650px; font-size: 12px; }
+  .sk-table th {
+    text-align: left; padding: 9px 11px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-muted); background: var(--bg-elev); border-bottom: 1px solid var(--border);
+  }
+  .sk-table td { padding: 8px 11px; border-bottom: 1px solid var(--border); }
+  .sk-table tbody tr { cursor: pointer; }
+  .sk-table tbody tr:hover { background: var(--bg-elev); }
+  .sk-table tbody tr.is-selected { background: var(--accent-soft); }
+
+  .sk-pager {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 12px; padding: 8px 12px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--bg-elev); font-size: 11.5px; color: var(--text-muted);
+  }
+  .sk-bulk {
+    position: sticky; bottom: 12px; margin-top: 12px;
+    display: none; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding: 8px 12px; border-radius: 12px;
+    background: var(--bg-glass); backdrop-filter: blur(14px);
+    border: 1px solid var(--accent-border); box-shadow: 0 12px 30px rgba(0,0,0,0.4); z-index: 20;
+  }
+  .sk-bulk.open { display: flex; }
+  .sk-btn {
+    height: 29px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-strong);
+    background: var(--bg-panel); color: var(--text); font-size: 11.5px; font-weight: 500; cursor: pointer;
+  }
+  .sk-btn:hover { border-color: var(--accent-border); color: var(--accent); }
+  .sk-btn.pri { background: var(--accent); color: #0b0d10; border-color: var(--accent); font-weight: 600; }
+
+  /* Profile Sheet Editor */
+  .sk-sheet-hero {
+    display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap;
+    padding: 18px; border-radius: 16px; border: 1px solid var(--border); background: var(--bg-elev); margin-bottom: 14px;
+  }
+  .sk-portrait {
+    position: relative; width: 104px; height: 124px; border-radius: 14px; overflow: hidden; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+  }
+  .sk-portrait img { width: 100%; height: 100%; object-fit: cover; }
+  .sk-portrait-ov {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.55); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 600;
+    opacity: 0; transition: opacity 0.15s ease;
+  }
+  .sk-portrait:hover .sk-portrait-ov { opacity: 1; }
+  .sk-field {
+    width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg-elev); color: var(--text); font-size: 13px; outline: none;
+  }
+  .sk-field:focus { border-color: var(--accent-border); background: var(--bg-panel); }
+  .sk-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .sk-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .sk-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+  .sk-tone { width: 18px; height: 18px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; }
+  .sk-tone.active { border-color: var(--text); transform: scale(1.1); }
+
 </style>
 <style>
 
@@ -1010,27 +1161,6 @@
         }
       </style>
 <link rel="stylesheet" href="./grammar/grammar-ui.css">
-<script>
-  (function () {
-    function showErr(label, msg) {
-      var box = document.getElementById('sk-err-box');
-      if (!box) {
-        box = document.createElement('div');
-        box.id = 'sk-err-box';
-        box.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:999999;background:#2b1111;color:#ffb4b4;border:1px solid #f59e0b;padding:8px 10px;border-radius:8px;font:12px/1.4 monospace;max-height:35vh;overflow:auto;white-space:pre-wrap;';
-        box.onclick = function () { box.remove(); };
-        (document.body || document.documentElement).appendChild(box);
-      }
-      box.textContent += '[' + label + '] ' + msg + '\n\n';
-    }
-    window.addEventListener('error', function (e) {
-      showErr('ERR', (e.message || e) + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : ''));
-    });
-    window.addEventListener('unhandledrejection', function (e) {
-      showErr('PROMISE', (e.reason && (e.reason.stack || e.reason.message)) || String(e.reason));
-    });
-  })();
-</script>
 </head>
 <body class="flex flex-col" data-ed-font="serif" data-ed-width="normal" data-home-layout="grid3" data-home-continue="on" data-home-covers="on" data-home-projects="on" data-home-books="on">
 
@@ -1104,6 +1234,10 @@
       <button data-view="board" class="view-tab px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap" style="color: var(--text-soft);">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
         <span>Board</span>
+      </button>
+      <button data-view="characters" class="view-tab px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap" style="color: var(--text-soft);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span>Characters</span>
       </button>
     </nav>
 
@@ -2038,6 +2172,35 @@
         </div>
       </section>
 
+
+      <!-- VIEW: CHARACTERS STUDIO (Native per-book cast manager) -->
+      <section id="viewCharacters" class="flex-1 flex-col min-h-0 hidden relative">
+        <div class="sk-chars-wrap" id="skCharsScroll">
+          <div class="sk-chars-inner" id="skCharsRoot"></div>
+        </div>
+        <datalist id="skRoleSuggestions"></datalist>
+        <datalist id="skGroupSuggestions"></datalist>
+        <!-- Searchable Relationship Picker Modal (scales to 100+ cast) -->
+        <div id="skRelModal" class="hidden fixed inset-0 z-50 items-center justify-center p-4" style="background:rgba(0,0,0,0.62);backdrop-filter:blur(6px);">
+          <div class="w-full max-w-md rounded-2xl border p-4 shadow-2xl" style="background:var(--bg-panel);border-color:var(--border-strong);">
+            <div class="flex items-center justify-between mb-3">
+              <div class="text-sm font-semibold" style="color:var(--text);">Link Character Relationship</div>
+              <button type="button" id="skRelClose" class="sk-btn" style="height:26px;padding:0 8px;">×</button>
+            </div>
+            <input id="skRelSearch" class="sk-field mb-2" placeholder="Search character by name, role, group...">
+            <div id="skRelResults" style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:10px;"></div>
+            <div class="sk-lbl">Relationship Type</div>
+            <input id="skRelType" class="sk-field mb-2" placeholder="e.g. Rival, Mentor, Sibling, Ally">
+            <div class="sk-lbl">Note (optional)</div>
+            <input id="skRelNote" class="sk-field mb-3" placeholder="Brief bond or tension...">
+            <div class="flex justify-end gap-2">
+              <button type="button" id="skRelCancel" class="sk-btn">Cancel</button>
+              <button type="button" id="skRelSave" class="sk-btn pri" disabled>Add Link</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
 
     <!-- RIGHT INSPECTOR (Obsidian Backlinks + Outgoing + Reedsy Chapter Info) -->
@@ -2107,6 +2270,9 @@
     </button>
     <button data-mob-action="board" class="mob-tab flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 rounded-lg text-[10px]" style="color: var(--text-soft);">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg><span>Board</span>
+    </button>
+    <button data-mob-action="characters" class="mob-tab flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 rounded-lg text-[10px]" style="color: var(--text-soft);">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span>Chars</span>
     </button>
     <button data-mob-action="export" class="flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 rounded-lg text-[10px]" style="color: var(--accent);">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="book-marked" class="lucide lucide-book-marked w-4 h-4"><path d="M10 2v8l3-3 3 3V2"></path><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"></path></svg><span>Export</span>
@@ -4925,18 +5091,23 @@ Use the **Image** button in the toolbar above to insert your author photo.
       </div></div></div>`;
     }
 
+    Object.keys(TYPE_COLORS).forEach(k => { if (k.startsWith('cf-')) delete TYPE_COLORS[k]; });
+    Object.keys(TYPE_LABELS).forEach(k => { if (k.startsWith('cf-')) delete TYPE_LABELS[k]; });
+    const customFolders = Array.isArray(state.customFolders) ? state.customFolders : [];
+    customFolders.forEach(cf => { TYPE_COLORS[cf.id] = cf.color || '#94a3b8'; TYPE_LABELS[cf.id] = cf.label || 'Folder'; });
     const sections = [
       { key: 'character', label: 'Characters' },
       { key: 'world', label: 'World & Lore' },
       { key: 'note', label: 'Notes' },
-      { key: 'research', label: 'Research' }
+      { key: 'research', label: 'Research' },
+      ...customFolders.map(cf => ({ key: cf.id, label: cf.label, isCustom: true, color: cf.color }))
     ];
 
     for (const sec of sections) {
       let items = state.docs.filter(d => d.type === sec.key);
       if (activeTagFilter) items = items.filter(d => extractTags(d).includes(activeTagFilter));
       items.sort((a, b) => (a.order || 99) - (b.order || 99));
-      if (items.length === 0 && isBook) continue;
+      if (items.length === 0 && isBook && !sec.isCustom) continue;
       if (items.length === 0 && activeTagFilter) continue;
 
       const partChoices = getPartChapterChoices();
@@ -4973,12 +5144,13 @@ Use the **Image** button in the toolbar above to insert your author photo.
           <span class="flex items-center gap-1.5 min-w-0">
             <span class="text-[11px] leading-none opacity-80 w-2.5 inline-block text-center">${isSecOpen ? '▾' : '▸'}</span>
             <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${TYPE_COLORS[sec.key]}"></span>
-            <span class="truncate">${sec.label}</span>
+            <span class="truncate">${escapeHtml(sec.label)}</span>
             <span class="px-1.5 py-0 rounded-full text-[9px] font-medium" style="background: rgba(255,255,255,0.06); color: var(--text-soft);">${items.length}</span>
           </span>
           <div class="flex items-center gap-1 shrink-0">
             ${isSecOpen && hasAnyLinked ? `<button data-toggle-part-group="1" class="px-1.5 py-0.5 rounded text-[9px] border hover:bg-white/10 transition-colors" style="border-color: ${sidebarGroupByPart ? 'rgba(234,88,12,0.45)' : 'var(--border)'}; color: ${sidebarGroupByPart ? '#fb923c' : 'var(--text-muted)'};" title="Toggle grouping by Part / Chapter">${sidebarGroupByPart ? 'By Part' : 'Flat'}</button>` : ''}
-            <button data-quick-add="${sec.key}" class="p-0.5 rounded hover:bg-white/10" title="Add ${TYPE_LABELS[sec.key]}">
+            ${sec.isCustom ? `<button data-rename-folder="${sec.key}" class="p-0.5 rounded hover:bg-white/10 opacity-70 hover:opacity-100" title="Rename folder" style="font-size:10px;line-height:1;">✎</button><button data-del-folder="${sec.key}" class="p-0.5 rounded hover:bg-white/10 opacity-70 hover:opacity-100" title="Delete folder" style="font-size:12px;line-height:1;color:#fb7185;">×</button>` : ''}
+            <button data-quick-add="${sec.key}" class="p-0.5 rounded hover:bg-white/10" title="Add ${escapeHtml(TYPE_LABELS[sec.key] || sec.label)}">
               <i data-lucide="plus" class="w-3 h-3"></i>
             </button>
           </div>
@@ -5031,6 +5203,13 @@ Use the **Image** button in the toolbar above to insert your author photo.
       }
       html += `</div>`;
     }
+
+    // Compact Custom Folder button (per book/project)
+    html += `<div class="px-2 pt-1 pb-2">
+      <button id="btnAddCustomFolder" class="w-full py-1.5 px-2.5 rounded-lg border border-dashed text-[11px] font-medium flex items-center justify-center gap-1.5 hover:bg-white/5 transition-colors" style="border-color: var(--border-strong); color: var(--text-muted);">
+        <span>+ Custom Folder</span>
+      </button>
+    </div>`;
 
     // All Tags cloud
     const allTags = new Map();
@@ -5087,8 +5266,63 @@ Use the **Image** button in the toolbar above to insert your author photo.
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         const k = el.dataset.quickAdd;
-        if (['character', 'world', 'note', 'research'].includes(k)) sidebarOpenSections.add(k);
+        if (['character', 'world', 'note', 'research'].includes(k) || String(k).startsWith('cf-')) sidebarOpenSections.add(k);
         createNewDoc(k);
+      });
+    });
+    tree.querySelector('#btnAddCustomFolder')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const name = prompt('New folder name (e.g. Magic System, Timeline, Factions, Deleted Scenes):');
+      if (!name || !name.trim()) return;
+      const palette = ['#f59e0b', '#fb7185', '#38bdf8', '#a78bfa', '#34d399', '#fb923c', '#f472b6'];
+      state.customFolders = Array.isArray(state.customFolders) ? state.customFolders : [];
+      const id = 'cf-' + Date.now().toString(36);
+      const color = palette[state.customFolders.length % palette.length];
+      state.customFolders.push({ id, label: name.trim(), color });
+      TYPE_COLORS[id] = color;
+      TYPE_LABELS[id] = name.trim();
+      sidebarOpenSections.add(id);
+      saveState();
+      renderSidebar();
+      toast(`Folder "${name.trim()}" created`);
+    });
+    tree.querySelectorAll('[data-rename-folder]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const fid = btn.dataset.renameFolder;
+        const cf = (state.customFolders || []).find(f => f.id === fid);
+        if (!cf) return;
+        const next = prompt('Rename folder:', cf.label);
+        if (!next || !next.trim()) return;
+        cf.label = next.trim();
+        TYPE_LABELS[fid] = cf.label;
+        saveState();
+        renderSidebar();
+        toast(`Renamed to "${cf.label}"`);
+      });
+    });
+    tree.querySelectorAll('[data-del-folder]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const fid = btn.dataset.delFolder;
+        const cf = (state.customFolders || []).find(f => f.id === fid);
+        if (!cf) return;
+        const inside = state.docs.filter(d => d.type === fid);
+        if (inside.length > 0) {
+          const move = confirm(`Folder "${cf.label}" has ${inside.length} page(s).
+
+OK = Keep pages (move to Notes)
+Cancel = Keep folder`);
+          if (!move) return;
+          inside.forEach(d => { d.type = 'note'; });
+        } else {
+          if (!confirm(`Delete empty folder "${cf.label}"?`)) return;
+        }
+        state.customFolders = (state.customFolders || []).filter(f => f.id !== fid);
+        sidebarOpenSections.delete(fid);
+        saveState();
+        renderSidebar();
+        toast(`Removed folder "${cf.label}"`);
       });
     });
     tree.querySelectorAll('[data-move-up]').forEach(el => {
@@ -6165,6 +6399,16 @@ Use the **Image** button in the toolbar above to insert your author photo.
     sidebarOpenSections = new Set();
     sidebarOpenPartGroups = new Set();
     graphNodes = [];
+    if (typeof skCharUI === 'object' && skCharUI) {
+      skCharUI.mode = 'gallery';
+      skCharUI.activeId = null;
+      skCharUI.search = '';
+      skCharUI.role = 'all';
+      skCharUI.group = 'all';
+      skCharUI.status = 'all';
+      skCharUI.page = 1;
+      skCharUI.selected.clear();
+    }
     saveState();
     switchView('editor');
   }
@@ -6218,6 +6462,11 @@ Use the **Image** button in the toolbar above to insert your author photo.
       vbEl.classList.toggle('hidden', view !== 'board');
       vbEl.classList.toggle('flex', view === 'board');
     }
+    const vcEl = document.getElementById('viewCharacters');
+    if (vcEl) {
+      vcEl.classList.toggle('hidden', view !== 'characters');
+      vcEl.classList.toggle('flex', view === 'characters');
+    }
 
     updateHeaderLinkedBtn();
     document.querySelectorAll('.mob-tab').forEach(b => {
@@ -6237,6 +6486,10 @@ Use the **Image** button in the toolbar above to insert your author photo.
     } else if (view === 'board') {
       stopGraphAnim();
       initBoard();
+      renderSidebar();
+    } else if (view === 'characters') {
+      stopGraphAnim();
+      renderCharacterStudio();
       renderSidebar();
     } else {
       stopGraphAnim();
@@ -6278,6 +6531,26 @@ Use the **Image** button in the toolbar above to insert your author photo.
       return;
     }
     const count = state.docs.filter(d => d.type === type).length + 1;
+    if (String(type).startsWith('cf-')) {
+      const cf = (state.customFolders || []).find(f => f.id === type);
+      const id = uid('doc');
+      const label = cf ? cf.label : 'Folder';
+      state.docs.push({
+        id,
+        title: `New ${label} Entry ${count}`,
+        type,
+        status: 'Draft',
+        subtitle: label,
+        tags: [label.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 18) || 'custom'],
+        order: count,
+        updatedAt: Date.now(),
+        content: `Write details for this **${label}** entry.\n\nLink related pages with [[Double Brackets]].`
+      });
+      saveState();
+      openDoc(id);
+      toast(`Added to ${label}`);
+      return;
+    }
     const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][count - 1] || String(count);
     const flowMax = state.docs.filter(d => BOOK_FLOW_TYPES.includes(d.type)).reduce((m, d) => Math.max(m, d.order || 0), 0);
     const defaultTitle = type === 'chapter'
@@ -15964,6 +16237,595 @@ ${imgContentTypes}
   }
   window.openAiModal = openAiModal;
   safeRefreshIcons();
+
+  // =========================================================================
+  // NATIVE CHARACTER STUDIO (Merged inside Sakusha — per-book, 100+ scale)
+  // =========================================================================
+  const SK_DEFAULT_ROLES = ['Protagonist', 'Co-Lead', 'Antagonist', 'Rival', 'Mentor', 'Ally', 'Supporting', 'Minor', 'NPC'];
+  const SK_ACCENTS = {
+    rose: 'linear-gradient(135deg, #e11d48 0%, #881337 100%)',
+    amber: 'linear-gradient(135deg, #d97706 0%, #9a3412 100%)',
+    sky: 'linear-gradient(135deg, #0284c7 0%, #1e3a8a 100%)',
+    violet: 'linear-gradient(135deg, #7c3aed 0%, #3730a3 100%)',
+    emerald: 'linear-gradient(135deg, #059669 0%, #115e59 100%)'
+  };
+  const skCharUI = {
+    mode: 'gallery', // 'gallery' | 'sheet'
+    view: 'grid',    // 'grid' | 'list' | 'table'
+    activeId: null,
+    search: '',
+    role: 'all',
+    group: 'all',
+    status: 'all',
+    sort: 'updated',
+    pageSize: 24,
+    page: 1,
+    selected: new Set()
+  };
+
+  function skGuessRole(subtitle = '', tags = []) {
+    const parts = (subtitle || '').split('·').map(p => p.trim()).filter(Boolean);
+    if (parts.length >= 2) return parts[parts.length - 1];
+    const s = (subtitle + ' ' + (tags || []).join(' ')).toLowerCase();
+    for (const r of SK_DEFAULT_ROLES) if (s.includes(r.toLowerCase())) return r;
+    return 'Unassigned';
+  }
+
+  function skGetCharProfile(doc, idx = 0) {
+    if (doc.characterProfile && typeof doc.characterProfile === 'object') {
+      const cp = doc.characterProfile;
+      return {
+        alias: cp.alias || '',
+        role: (cp.role && String(cp.role).trim()) ? String(cp.role).trim() : skGuessRole(doc.subtitle, doc.tags),
+        group: cp.group || '',
+        accent: SK_ACCENTS[cp.accent] ? cp.accent : ['amber', 'rose', 'sky', 'violet', 'emerald'][idx % 5],
+        avatar: cp.avatar || '',
+        age: cp.age || '',
+        occupation: cp.occupation || (doc.subtitle ? doc.subtitle.split('·')[0].trim() : ''),
+        location: cp.location || '',
+        gender: cp.gender || '',
+        quote: cp.quote || '',
+        appearance: cp.appearance || '',
+        personality: cp.personality || '',
+        motivation: cp.motivation || '',
+        flaw: cp.flaw || '',
+        secret: cp.secret || '',
+        backstory: cp.backstory || '',
+        traits: cp.traits && typeof cp.traits === 'object' ? { courage: 60, intellect: 60, empathy: 60, resolve: 60, ...cp.traits } : { courage: 60, intellect: 60, empathy: 60, resolve: 60 },
+        relationships: Array.isArray(cp.relationships) ? cp.relationships : [],
+        arc: Array.isArray(cp.arc) ? cp.arc : []
+      };
+    }
+    return {
+      alias: '',
+      role: skGuessRole(doc.subtitle, doc.tags),
+      group: '',
+      accent: ['amber', 'rose', 'sky', 'violet', 'emerald'][idx % 5],
+      avatar: '',
+      age: '',
+      occupation: (doc.subtitle || '').split('·')[0]?.trim() || '',
+      location: '',
+      gender: '',
+      quote: '',
+      appearance: '',
+      personality: '',
+      motivation: '',
+      flaw: '',
+      secret: '',
+      backstory: doc.content || '',
+      traits: { courage: 60, intellect: 60, empathy: 60, resolve: 60 },
+      relationships: [],
+      arc: []
+    };
+  }
+
+  let _skSaveTimer = null;
+  function skSyncProfileToDoc(doc, cp, immediate = false) {
+    doc.characterProfile = cp;
+    doc.subtitle = [cp.occupation, cp.role].filter(Boolean).join(' · ');
+    doc.updatedAt = Date.now();
+    const charDocs = state.docs.filter(d => d.type === 'character');
+    const lines = [];
+    if (cp.quote) lines.push(`> "${cp.quote}"`, '');
+    const facts = [];
+    if (cp.age) facts.push(`**Age:** ${cp.age}`);
+    if (cp.gender) facts.push(`**Pronouns:** ${cp.gender}`);
+    if (cp.occupation) facts.push(`**Occupation:** ${cp.occupation}`);
+    if (cp.group) facts.push(`**Group:** ${cp.group}`);
+    if (cp.location) facts.push(`**Location:** [[${cp.location}]]`);
+    if (cp.alias) facts.push(`**Alias:** ${cp.alias}`);
+    if (facts.length) lines.push(facts.join(' · '), '');
+    if (cp.backstory) lines.push(cp.backstory.trim(), '');
+    if (cp.appearance) lines.push('## Appearance', cp.appearance.trim(), '');
+    if (cp.personality) lines.push('## Personality', cp.personality.trim(), '');
+    if (cp.motivation) lines.push('## Motivation', cp.motivation.trim(), '');
+    if (cp.flaw) lines.push('## Core Tension / Flaw', cp.flaw.trim(), '');
+    if (cp.secret) lines.push('## Secret', cp.secret.trim(), '');
+    if (cp.relationships && cp.relationships.length) {
+      lines.push('## Relationships');
+      cp.relationships.forEach(r => {
+        const target = charDocs.find(x => x.id === r.targetId);
+        if (target) lines.push(`- **[[${target.title}]]** (${r.type || 'Bond'})${r.note ? ` — ${r.note}` : ''}`);
+      });
+      lines.push('');
+    }
+    if (cp.arc && cp.arc.length) {
+      lines.push('## Character Arc');
+      cp.arc.forEach(a => lines.push(`- [${a.done ? 'x' : ' '}] ${a.text}`));
+      lines.push('');
+    }
+    doc.content = lines.join('\n').trim();
+    if (immediate) {
+      clearTimeout(_skSaveTimer);
+      saveState();
+    } else {
+      clearTimeout(_skSaveTimer);
+      _skSaveTimer = setTimeout(() => saveState(), 250);
+    }
+  }
+
+  function skCreateStudioCharacter() {
+    const id = uid('char');
+    const doc = {
+      id,
+      title: 'New Character',
+      type: 'character',
+      status: 'Idea',
+      subtitle: 'Unassigned',
+      tags: ['cast'],
+      order: state.docs.filter(d => d.type === 'character').length + 1,
+      updatedAt: Date.now(),
+      content: '',
+      characterProfile: {
+        alias: '', role: 'Unassigned', group: '', accent: 'rose', avatar: '',
+        age: '', occupation: '', location: '', gender: '', quote: '',
+        appearance: '', personality: '', motivation: '', flaw: '', secret: '', backstory: '',
+        traits: { courage: 50, intellect: 50, empathy: 50, resolve: 50 },
+        relationships: [], arc: []
+      }
+    };
+    state.docs.push(doc);
+    saveState();
+    skCharUI.activeId = id;
+    skCharUI.mode = 'sheet';
+    renderCharacterStudio();
+    renderSidebar();
+    toast('New character created');
+  }
+
+  function renderCharacterStudio() {
+    const root = document.getElementById('skCharsRoot');
+    if (!root) return;
+    const charDocs = state.docs.filter(d => d.type === 'character');
+
+    // Refresh datalists
+    const roleMap = new Map();
+    const groupMap = new Map();
+    charDocs.forEach((d, i) => {
+      const cp = skGetCharProfile(d, i);
+      const r = (cp.role || 'Unassigned').trim() || 'Unassigned';
+      roleMap.set(r, (roleMap.get(r) || 0) + 1);
+      if (cp.group && cp.group.trim()) groupMap.set(cp.group.trim(), (groupMap.get(cp.group.trim()) || 0) + 1);
+    });
+    const roleEntries = [...roleMap.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const groupEntries = [...groupMap.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const rDL = document.getElementById('skRoleSuggestions');
+    if (rDL) rDL.innerHTML = [...new Set([...roleEntries.map(x => x[0]), ...SK_DEFAULT_ROLES])].map(r => `<option value="${escapeHtml(r)}">`).join('');
+    const gDL = document.getElementById('skGroupSuggestions');
+    if (gDL) gDL.innerHTML = groupEntries.map(x => `<option value="${escapeHtml(x[0])}">`).join('');
+
+    if (skCharUI.mode === 'sheet') {
+      const doc = charDocs.find(d => d.id === skCharUI.activeId) || charDocs[0];
+      if (!doc) { skCharUI.mode = 'gallery'; return renderCharacterStudio(); }
+      const cp = skGetCharProfile(doc, charDocs.indexOf(doc));
+      const grad = SK_ACCENTS[cp.accent] || SK_ACCENTS.rose;
+      const initial = (doc.title || '?').trim().charAt(0).toUpperCase();
+
+      root.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <button type="button" class="sk-btn" id="skBackCast">← All Characters</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="sk-btn" id="skOpenMdEditor" title="Open in Sakusha Markdown Editor">Open in Editor →</button>
+            <button type="button" class="sk-btn" id="skDelChar" style="color:#fb7185;border-color:rgba(251,113,133,0.35);">Delete</button>
+          </div>
+        </div>
+
+        <div class="sk-sheet-hero">
+          <label class="sk-portrait" style="background:${grad};" title="Upload Portrait">
+            ${cp.avatar ? `<img src="${escapeHtml(cp.avatar)}" alt="">` : `<span class="prose-font" style="font-size:40px;font-weight:700;color:#fff;">${escapeHtml(initial)}</span>`}
+            <span class="sk-portrait-ov">Upload</span>
+            <input type="file" id="skAvInp" accept="image/*" style="display:none;">
+          </label>
+          <div style="flex:1;min-width:220px;">
+            <input id="skName" class="prose-font" value="${escapeHtml(doc.title)}" placeholder="Character name..." style="width:100%;font-size:26px;font-weight:700;background:transparent;border:none;outline:none;color:var(--text);">
+            <input id="skAlias" value="${escapeHtml(cp.alias)}" placeholder="Alias, title, or epithet..." style="width:100%;font-size:13px;font-style:italic;background:transparent;border:none;outline:none;color:var(--text-muted);margin:2px 0 10px;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+              <input id="skRole" list="skRoleSuggestions" value="${escapeHtml(cp.role)}" placeholder="Any custom role..." style="height:28px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:600;background:rgba(251,113,133,0.12);border:1px solid rgba(251,113,133,0.35);color:#fb7185;outline:none;width:155px;">
+              <input id="skGroup" list="skGroupSuggestions" value="${escapeHtml(cp.group)}" placeholder="Group / Faction..." style="height:28px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:500;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);color:#38bdf8;outline:none;width:150px;">
+              <select id="skStatus" class="sk-sel" style="height:28px;border-radius:999px;">
+                ${['Idea', 'Draft', 'Revision', 'Final'].map(s => `<option value="${s}" ${doc.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span style="font-size:10px;color:var(--text-muted);">Tone</span>
+              ${Object.entries(SK_ACCENTS).map(([k, g]) => `<button type="button" class="sk-tone ${cp.accent === k ? 'active' : ''}" data-sk-tone="${k}" style="background:${g};"></button>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="sk-facts">
+          <div><div class="sk-lbl">Age</div><input class="sk-field" id="skAge" value="${escapeHtml(cp.age)}" placeholder="e.g. 24"></div>
+          <div><div class="sk-lbl">Occupation</div><input class="sk-field" id="skOcc" value="${escapeHtml(cp.occupation)}" placeholder="e.g. Archivist"></div>
+          <div><div class="sk-lbl">Location (WikiLink)</div><input class="sk-field" id="skLoc" value="${escapeHtml(cp.location)}" placeholder="e.g. Meridian City"></div>
+          <div><div class="sk-lbl">Pronouns</div><input class="sk-field" id="skGen" value="${escapeHtml(cp.gender)}" placeholder="e.g. He / Him"></div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <div class="sk-lbl">Defining Quote</div>
+          <textarea class="sk-field prose-font" id="skQuote" rows="2" placeholder="Signature quote...">${escapeHtml(cp.quote)}</textarea>
+        </div>
+
+        <div class="sk-two">
+          <div><div class="sk-lbl">Appearance</div><textarea class="sk-field prose-font" id="skApp" rows="3" placeholder="Look, wardrobe, scars...">${escapeHtml(cp.appearance)}</textarea></div>
+          <div><div class="sk-lbl">Personality</div><textarea class="sk-field prose-font" id="skPers" rows="3" placeholder="Speech, habits, demeanor...">${escapeHtml(cp.personality)}</textarea></div>
+          <div><div class="sk-lbl">Motivation</div><textarea class="sk-field prose-font" id="skMot" rows="3" placeholder="What drives them...">${escapeHtml(cp.motivation)}</textarea></div>
+          <div><div class="sk-lbl">Fatal Flaw</div><textarea class="sk-field prose-font" id="skFlaw" rows="3" placeholder="Weakness or conflict...">${escapeHtml(cp.flaw)}</textarea></div>
+        </div>
+
+        <div style="margin-bottom:12px;"><div class="sk-lbl">Secret</div><textarea class="sk-field prose-font" id="skSec" rows="2" placeholder="Hidden truth...">${escapeHtml(cp.secret)}</textarea></div>
+        <div style="margin-bottom:14px;"><div class="sk-lbl">Backstory</div><textarea class="sk-field prose-font" id="skBack" rows="4" placeholder="History before Chapter 1...">${escapeHtml(cp.backstory)}</textarea></div>
+
+        <div style="margin-bottom:14px;">
+          <div class="sk-lbl"><span>Relationships (auto-links in Graph!)</span><button type="button" class="sk-btn" id="skAddRel">+ Add Link</button></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;">
+            ${(cp.relationships || []).map((r, i) => {
+              const target = charDocs.find(x => x.id === r.targetId);
+              if (!target) return '';
+              return `<div style="padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg-elev);display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+                <div style="min-width:0;">
+                  <button type="button" data-sk-jump="${escapeHtml(target.id)}" style="color:var(--accent);font-weight:600;font-size:12.5px;background:none;border:none;cursor:pointer;padding:0;">↗ ${escapeHtml(target.title)}</button>
+                  <div style="font-size:10.5px;color:#fb7185;font-weight:600;">${escapeHtml(r.type || 'Bond')}</div>
+                  ${r.note ? `<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${escapeHtml(r.note)}</div>` : ''}
+                </div>
+                <button type="button" data-sk-del-rel="${i}" style="color:var(--text-muted);background:none;border:none;cursor:pointer;font-size:15px;">×</button>
+              </div>`;
+            }).join('') || `<div style="font-size:12px;color:var(--text-muted);font-style:italic;">No links yet.</div>`}
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <div class="sk-lbl"><span>Arc Checklist</span><span>${(cp.arc || []).filter(a => a.done).length}/${(cp.arc || []).length}</span></div>
+          <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:6px;">
+            ${(cp.arc || []).map((a, i) => `<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-elev);">
+              <input type="checkbox" data-sk-arc-c="${i}" ${a.done ? 'checked' : ''} style="accent-color:#34d399;">
+              <span style="flex:1;font-size:12.5px;${a.done ? 'text-decoration:line-through;opacity:.6;' : ''}">${escapeHtml(a.text)}</span>
+              <button type="button" data-sk-arc-d="${i}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;">×</button>
+            </div>`).join('')}
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input id="skArcNew" class="sk-field" placeholder="Add arc beat (Enter)...">
+            <button type="button" class="sk-btn pri" id="skArcAdd">Add</button>
+          </div>
+        </div>
+      `;
+
+      const bind = (id, fn, refreshNav = false) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+          fn(el.value);
+          skSyncProfileToDoc(doc, cp, false);
+          if (refreshNav) {
+            clearTimeout(window._skNavTimer);
+            window._skNavTimer = setTimeout(() => renderSidebar(), 220);
+          }
+        });
+      };
+      bind('skName', v => { doc.title = v; }, true);
+      bind('skAlias', v => { cp.alias = v; });
+      bind('skRole', v => { cp.role = v; }, true);
+      bind('skGroup', v => { cp.group = v; });
+      bind('skStatus', v => { doc.status = v; }, true);
+      bind('skAge', v => { cp.age = v; });
+      bind('skOcc', v => { cp.occupation = v; });
+      bind('skLoc', v => { cp.location = v; });
+      bind('skGen', v => { cp.gender = v; });
+      bind('skQuote', v => { cp.quote = v; });
+      bind('skApp', v => { cp.appearance = v; });
+      bind('skPers', v => { cp.personality = v; });
+      bind('skMot', v => { cp.motivation = v; });
+      bind('skFlaw', v => { cp.flaw = v; });
+      bind('skSec', v => { cp.secret = v; });
+      bind('skBack', v => { cp.backstory = v; });
+
+      root.querySelectorAll('[data-sk-tone]').forEach(b => b.addEventListener('click', () => {
+        cp.accent = b.dataset.skTone; skSyncProfileToDoc(doc, cp, true); renderCharacterStudio();
+      }));
+      document.getElementById('skAvInp')?.addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const max = 360, sc = Math.min(1, max / Math.max(img.width, img.height));
+            const cv = document.createElement('canvas'); cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            cp.avatar = cv.toDataURL('image/jpeg', 0.8);
+            skSyncProfileToDoc(doc, cp, true); renderCharacterStudio(); toast('Portrait updated');
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(f);
+      });
+      document.getElementById('skBackCast')?.addEventListener('click', () => { skCharUI.mode = 'gallery'; renderCharacterStudio(); });
+      document.getElementById('skOpenMdEditor')?.addEventListener('click', () => { clearTimeout(_skSaveTimer); saveState(); openDoc(doc.id); });
+      document.getElementById('skDelChar')?.addEventListener('click', () => {
+        if (!confirm(`Delete "${doc.title}"?`)) return;
+        state.docs = state.docs.filter(d => d.id !== doc.id);
+        saveState(); skCharUI.mode = 'gallery'; renderCharacterStudio(); renderSidebar(); toast('Character deleted');
+      });
+      document.getElementById('skAddRel')?.addEventListener('click', () => {
+        const others = charDocs.filter(x => x.id !== doc.id);
+        if (!others.length) { toast('Add another character first'); return; }
+        const modal = document.getElementById('skRelModal');
+        const sInp = document.getElementById('skRelSearch');
+        const resEl = document.getElementById('skRelResults');
+        const tInp = document.getElementById('skRelType');
+        const nInp = document.getElementById('skRelNote');
+        const saveBtn = document.getElementById('skRelSave');
+        let pickedId = null;
+        const closeM = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+        const drawList = () => {
+          const q = (sInp.value || '').trim().toLowerCase();
+          const hits = others.filter((o, i) => {
+            if (!q) return true;
+            const ocp = skGetCharProfile(o, i);
+            return `${o.title} ${ocp.role} ${ocp.group}`.toLowerCase().includes(q);
+          }).slice(0, 60);
+          resEl.innerHTML = hits.length ? hits.map(o => {
+            const active = pickedId === o.id;
+            const ocp = skGetCharProfile(o, 0);
+            return `<button type="button" data-pick="${escapeHtml(o.id)}" style="text-align:left;padding:7px 10px;border-radius:9px;border:1px solid ${active ? 'var(--accent-border)' : 'var(--border)'};background:${active ? 'var(--accent-soft)' : 'var(--bg-elev)'};display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;">
+              <span style="font-size:12.5px;font-weight:600;color:var(--text);">${escapeHtml(o.title)}</span>
+              <span style="font-size:10.5px;color:var(--text-muted);">${escapeHtml(ocp.role || '')}</span>
+            </button>`;
+          }).join('') : `<div style="font-size:12px;color:var(--text-muted);padding:8px;">No matching character.</div>`;
+          resEl.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+            pickedId = b.dataset.pick;
+            saveBtn.disabled = false;
+            drawList();
+          }));
+        };
+        sInp.value = ''; tInp.value = 'Ally'; nInp.value = ''; saveBtn.disabled = true;
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+        drawList();
+        setTimeout(() => sInp.focus(), 30);
+        sInp.oninput = drawList;
+        document.getElementById('skRelClose').onclick = closeM;
+        document.getElementById('skRelCancel').onclick = closeM;
+        modal.onclick = (ev) => { if (ev.target === modal) closeM(); };
+        saveBtn.onclick = () => {
+          if (!pickedId) return;
+          const target = others.find(x => x.id === pickedId);
+          cp.relationships = cp.relationships || [];
+          cp.relationships.push({ targetId: pickedId, type: tInp.value.trim() || 'Bond', note: nInp.value.trim() });
+          skSyncProfileToDoc(doc, cp, true);
+          closeM();
+          renderCharacterStudio();
+          toast(`Linked to ${target ? target.title : 'character'}`);
+        };
+      });
+      root.querySelectorAll('[data-sk-jump]').forEach(b => b.addEventListener('click', () => { skCharUI.activeId = b.dataset.skJump; renderCharacterStudio(); }));
+      root.querySelectorAll('[data-sk-del-rel]').forEach(b => b.addEventListener('click', () => { cp.relationships.splice(Number(b.dataset.skDelRel), 1); skSyncProfileToDoc(doc, cp, true); renderCharacterStudio(); }));
+      root.querySelectorAll('[data-sk-arc-c]').forEach(cb => cb.addEventListener('change', () => { cp.arc[Number(cb.dataset.skArcC)].done = cb.checked; skSyncProfileToDoc(doc, cp, true); renderCharacterStudio(); }));
+      root.querySelectorAll('[data-sk-arc-d]').forEach(b => b.addEventListener('click', () => { cp.arc.splice(Number(b.dataset.skArcD), 1); skSyncProfileToDoc(doc, cp, true); renderCharacterStudio(); }));
+      const addArc = () => {
+        const v = (document.getElementById('skArcNew')?.value || '').trim(); if (!v) return;
+        cp.arc = cp.arc || []; cp.arc.push({ text: v, done: false });
+        skSyncProfileToDoc(doc, cp, true); renderCharacterStudio();
+      };
+      document.getElementById('skArcAdd')?.addEventListener('click', addArc);
+      document.getElementById('skArcNew')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') addArc(); });
+      return;
+    }
+
+    // GALLERY / INDEX VIEW (100+ scale + dynamic custom roles!)
+    const finalized = charDocs.filter(d => d.status === 'Final').length;
+    const q = skCharUI.search.trim().toLowerCase();
+    const enriched = charDocs.map((doc, i) => ({ doc, cp: skGetCharProfile(doc, i) }));
+    const filtered = enriched.filter(({ doc, cp }) => {
+      const r = (cp.role || 'Unassigned').trim() || 'Unassigned';
+      const g = (cp.group || '').trim();
+      if (skCharUI.role !== 'all' && r !== skCharUI.role) return false;
+      if (skCharUI.group !== 'all' && g !== skCharUI.group) return false;
+      if (skCharUI.status !== 'all' && doc.status !== skCharUI.status) return false;
+      if (!q) return true;
+      return `${doc.title} ${cp.alias} ${r} ${g} ${cp.occupation} ${cp.location} ${cp.quote} ${(doc.tags || []).join(' ')}`.toLowerCase().includes(q);
+    });
+    filtered.sort((a, b) => {
+      if (skCharUI.sort === 'az') return (a.doc.title || '').localeCompare(b.doc.title || '');
+      if (skCharUI.sort === 'za') return (b.doc.title || '').localeCompare(a.doc.title || '');
+      if (skCharUI.sort === 'links') return (b.cp.relationships || []).length - (a.cp.relationships || []).length;
+      return (b.doc.updatedAt || 0) - (a.doc.updatedAt || 0);
+    });
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / skCharUI.pageSize));
+    if (skCharUI.page > totalPages) skCharUI.page = totalPages;
+    const start = (skCharUI.page - 1) * skCharUI.pageSize;
+    const pageItems = filtered.slice(start, start + skCharUI.pageSize);
+    const maxChips = 10;
+
+    root.innerHTML = `
+      <div class="sk-cast-hero">
+        <div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;">${escapeHtml(state.projectTitle)} · Cast Studio</div>
+          <h1 class="prose-font" style="font-size:26px;font-weight:700;color:var(--text);line-height:1.15;">Characters</h1>
+        </div>
+        <div class="sk-cast-stats">
+          <div class="sk-stat"><span class="sk-stat-v">${charDocs.length}</span><span class="sk-stat-l">Cast</span></div>
+          <div class="sk-stat"><span class="sk-stat-v" style="color:#fb7185;">${roleEntries.length}</span><span class="sk-stat-l">Roles</span></div>
+          <div class="sk-stat"><span class="sk-stat-v" style="color:#38bdf8;">${groupEntries.length}</span><span class="sk-stat-l">Groups</span></div>
+          <div class="sk-stat"><span class="sk-stat-v" style="color:#34d399;">${finalized}</span><span class="sk-stat-l">Final</span></div>
+        </div>
+      </div>
+
+      <div class="sk-toolbar">
+        <div class="sk-search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="skSearch" class="sk-search" value="${escapeHtml(skCharUI.search)}" placeholder="Search name, role, group, quote...">
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <select id="skGrpSel" class="sk-sel"><option value="all">All Groups (${groupEntries.length})</option>${groupEntries.map(([g, n]) => `<option value="${escapeHtml(g)}" ${skCharUI.group === g ? 'selected' : ''}>${escapeHtml(g)} (${n})</option>`).join('')}</select>
+          <select id="skStSel" class="sk-sel"><option value="all">All Status</option>${['Idea', 'Draft', 'Revision', 'Final'].map(s => `<option value="${s}" ${skCharUI.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+          <select id="skSortSel" class="sk-sel"><option value="updated" ${skCharUI.sort === 'updated' ? 'selected' : ''}>Updated</option><option value="az" ${skCharUI.sort === 'az' ? 'selected' : ''}>Name A–Z</option><option value="za" ${skCharUI.sort === 'za' ? 'selected' : ''}>Name Z–A</option><option value="links" ${skCharUI.sort === 'links' ? 'selected' : ''}>Most Links</option></select>
+          <div class="sk-seg">
+            <button type="button" class="sk-seg-btn ${skCharUI.view === 'grid' ? 'active' : ''}" data-sk-view="grid" title="Cards">⊞</button>
+            <button type="button" class="sk-seg-btn ${skCharUI.view === 'list' ? 'active' : ''}" data-sk-view="list" title="List">≡</button>
+            <button type="button" class="sk-seg-btn ${skCharUI.view === 'table' ? 'active' : ''}" data-sk-view="table" title="Table (100+)">▤</button>
+          </div>
+          <button type="button" class="sk-btn pri" id="skNewBtn">+ New</button>
+        </div>
+      </div>
+
+      <div class="sk-role-bar">
+        <button type="button" class="sk-role-pill ${skCharUI.role === 'all' ? 'active' : ''}" data-sk-rf="all">All ${charDocs.length}</button>
+        ${roleEntries.slice(0, maxChips).map(([r, n]) => `<button type="button" class="sk-role-pill ${skCharUI.role === r ? 'active' : ''}" data-sk-rf="${escapeHtml(r)}">${escapeHtml(r)} ${n}</button>`).join('')}
+        ${roleEntries.length > maxChips ? `<select class="sk-sel" id="skMoreRoles" style="height:26px;border-radius:999px;"><option value="">+${roleEntries.length - maxChips} more...</option>${roleEntries.slice(maxChips).map(([r, n]) => `<option value="${escapeHtml(r)}">${escapeHtml(r)} (${n})</option>`).join('')}</select>` : ''}
+      </div>
+
+      ${skCharUI.view === 'table' ? `
+        <div class="sk-table-wrap">
+          <table class="sk-table">
+            <thead><tr><th style="width:32px;"></th><th>Character</th><th>Role</th><th>Group</th><th>Status</th><th>Links</th><th>Arc</th></tr></thead>
+            <tbody>
+              ${pageItems.map(({ doc, cp }) => {
+                const grad = SK_ACCENTS[cp.accent] || SK_ACCENTS.rose;
+                const ini = (doc.title || '?').trim().charAt(0).toUpperCase();
+                const sel = skCharUI.selected.has(doc.id);
+                const arcT = (cp.arc || []).length, arcD = (cp.arc || []).filter(a => a.done).length;
+                return `<tr data-sk-open="${escapeHtml(doc.id)}" class="${sel ? 'is-selected' : ''}">
+                  <td><input type="checkbox" data-sk-chk="${escapeHtml(doc.id)}" ${sel ? 'checked' : ''} style="accent-color:var(--accent);"></td>
+                  <td><div style="display:flex;align-items:center;gap:8px;"><span style="width:26px;height:26px;border-radius:7px;background:${grad};color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;overflow:hidden;">${cp.avatar ? `<img src="${escapeHtml(cp.avatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml(ini)}</span><strong>${escapeHtml(doc.title)}</strong></div></td>
+                  <td>${escapeHtml(cp.role || 'Unassigned')}</td>
+                  <td style="color:#38bdf8;">${escapeHtml(cp.group || '—')}</td>
+                  <td>${escapeHtml(doc.status || 'Draft')}</td>
+                  <td>${(cp.relationships || []).length}</td>
+                  <td>${arcT ? `${arcD}/${arcT}` : '—'}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : `
+        <div class="sk-grid ${skCharUI.view === 'list' ? 'is-list' : ''}">
+          ${pageItems.map(({ doc, cp }) => {
+            const grad = SK_ACCENTS[cp.accent] || SK_ACCENTS.rose;
+            const ini = (doc.title || '?').trim().charAt(0).toUpperCase();
+            const sel = skCharUI.selected.has(doc.id);
+            const arcT = (cp.arc || []).length, arcD = (cp.arc || []).filter(a => a.done).length;
+            return `<article class="sk-ecard ${sel ? 'is-selected' : ''}" data-sk-open="${escapeHtml(doc.id)}" style="--tone-grad:${grad};">
+              <div class="sk-ecard-top">
+                <div class="sk-avatar prose-font">${cp.avatar ? `<img src="${escapeHtml(cp.avatar)}">` : escapeHtml(ini)}</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
+                    <div class="prose-font" style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(doc.title)}</div>
+                    <input type="checkbox" data-sk-chk="${escapeHtml(doc.id)}" ${sel ? 'checked' : ''} style="accent-color:var(--accent);">
+                  </div>
+                  <div style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml([cp.occupation || cp.alias, cp.age ? 'Age ' + cp.age : ''].filter(Boolean).join(' · ') || 'No title yet')}</div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                    <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:var(--bg-elev);border:1px solid var(--border);color:var(--text-soft);">${escapeHtml(cp.role || 'Unassigned')}</span>
+                    ${cp.group ? `<span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(56,189,248,0.1);color:#38bdf8;">${escapeHtml(cp.group)}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="sk-quote prose-font">${cp.quote ? `“${escapeHtml(cp.quote)}”` : `<span style="opacity:.5;font-style:normal;">No quote yet</span>`}</div>
+              <div class="sk-foot">
+                <span style="font-size:11px;color:var(--text-muted);">${(cp.relationships || []).length} link${(cp.relationships || []).length === 1 ? '' : 's'}${arcT ? ` · ${arcD}/${arcT} arc` : ''}</span>
+                <span style="font-size:10.5px;font-weight:600;color:${doc.status === 'Final' ? '#34d399' : 'var(--accent)'};">${escapeHtml(doc.status || 'Draft')}</span>
+              </div>
+            </article>`;
+          }).join('')}
+          ${skCharUI.page === totalPages ? `<button type="button" class="sk-ghost-new" id="skGhostNew">+ New Character</button>` : ''}
+        </div>
+      `}
+
+      ${filtered.length > 24 ? `<div class="sk-pager">
+        <span>Showing ${start + 1}–${Math.min(start + skCharUI.pageSize, filtered.length)} of ${filtered.length}</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="skPgSz" class="sk-sel" style="height:26px;">${[24, 48, 100, 500].map(n => `<option value="${n}" ${skCharUI.pageSize === n ? 'selected' : ''}>${n >= 500 ? 'All' : n + '/page'}</option>`).join('')}</select>
+          <button type="button" class="sk-btn" id="skPgPrev" ${skCharUI.page <= 1 ? 'disabled' : ''}>Prev</button>
+          <span style="font-family:monospace;">${skCharUI.page}/${totalPages}</span>
+          <button type="button" class="sk-btn" id="skPgNext" ${skCharUI.page >= totalPages ? 'disabled' : ''}>Next</button>
+        </div>
+      </div>` : ''}
+
+      <div class="sk-bulk ${skCharUI.selected.size ? 'open' : ''}">
+        <span style="font-size:11.5px;font-weight:700;color:var(--accent);">${skCharUI.selected.size} selected</span>
+        <button type="button" class="sk-btn" id="skBlkRole">Set Role</button>
+        <button type="button" class="sk-btn" id="skBlkGrp">Set Group</button>
+        <button type="button" class="sk-btn" id="skBlkSt">Set Status</button>
+        <button type="button" class="sk-btn" id="skBlkDel" style="color:#fb7185;border-color:rgba(251,113,133,0.35);">Delete</button>
+        <button type="button" class="sk-btn" id="skBlkClr">Cancel</button>
+      </div>
+    `;
+
+    root.querySelector('#skSearch')?.addEventListener('input', (e) => {
+      const pos = e.target.selectionStart;
+      skCharUI.search = e.target.value;
+      skCharUI.page = 1;
+      clearTimeout(window._skSearchTimer);
+      window._skSearchTimer = setTimeout(() => {
+        renderCharacterStudio();
+        const inp = root.querySelector('#skSearch');
+        if (inp) {
+          inp.focus();
+          try { inp.setSelectionRange(pos ?? inp.value.length, pos ?? inp.value.length); } catch (_) {}
+        }
+      }, 140);
+    });
+    root.querySelector('#skGrpSel')?.addEventListener('change', (e) => { skCharUI.group = e.target.value; skCharUI.page = 1; renderCharacterStudio(); });
+    root.querySelector('#skStSel')?.addEventListener('change', (e) => { skCharUI.status = e.target.value; skCharUI.page = 1; renderCharacterStudio(); });
+    root.querySelector('#skSortSel')?.addEventListener('change', (e) => { skCharUI.sort = e.target.value; skCharUI.page = 1; renderCharacterStudio(); });
+    root.querySelectorAll('[data-sk-view]').forEach(b => b.addEventListener('click', () => { skCharUI.view = b.dataset.skView; renderCharacterStudio(); }));
+    root.querySelectorAll('[data-sk-rf]').forEach(b => b.addEventListener('click', () => { skCharUI.role = b.dataset.skRf; skCharUI.page = 1; renderCharacterStudio(); }));
+    root.querySelector('#skMoreRoles')?.addEventListener('change', (e) => { if (e.target.value) { skCharUI.role = e.target.value; skCharUI.page = 1; renderCharacterStudio(); } });
+    root.querySelector('#skNewBtn')?.addEventListener('click', skCreateStudioCharacter);
+    root.querySelector('#skGhostNew')?.addEventListener('click', skCreateStudioCharacter);
+    root.querySelectorAll('[data-sk-open]').forEach(el => el.addEventListener('click', (e) => {
+      if (e.target.closest('[data-sk-chk]')) return;
+      skCharUI.activeId = el.dataset.skOpen; skCharUI.mode = 'sheet'; renderCharacterStudio();
+    }));
+    root.querySelectorAll('[data-sk-chk]').forEach(cb => cb.addEventListener('change', (e) => {
+      e.stopPropagation();
+      if (cb.checked) skCharUI.selected.add(cb.dataset.skChk); else skCharUI.selected.delete(cb.dataset.skChk);
+      renderCharacterStudio();
+    }));
+    root.querySelector('#skPgSz')?.addEventListener('change', (e) => { skCharUI.pageSize = Number(e.target.value); skCharUI.page = 1; renderCharacterStudio(); });
+    root.querySelector('#skPgPrev')?.addEventListener('click', () => { skCharUI.page--; renderCharacterStudio(); });
+    root.querySelector('#skPgNext')?.addEventListener('click', () => { skCharUI.page++; renderCharacterStudio(); });
+    root.querySelector('#skBlkRole')?.addEventListener('click', () => {
+      const val = prompt('Custom role for selected characters:'); if (!val || !val.trim()) return;
+      charDocs.forEach((d, i) => { if (skCharUI.selected.has(d.id)) { const cp = skGetCharProfile(d, i); cp.role = val.trim(); skSyncProfileToDoc(d, cp); } });
+      renderSidebar(); renderCharacterStudio(); toast('Role updated');
+    });
+    root.querySelector('#skBlkGrp')?.addEventListener('click', () => {
+      const val = prompt('Group / Faction for selected characters (blank clears):'); if (val === null) return;
+      charDocs.forEach((d, i) => { if (skCharUI.selected.has(d.id)) { const cp = skGetCharProfile(d, i); cp.group = val.trim(); skSyncProfileToDoc(d, cp); } });
+      renderSidebar(); renderCharacterStudio(); toast('Group updated');
+    });
+    root.querySelector('#skBlkSt')?.addEventListener('click', () => {
+      const val = prompt('Status (Idea, Draft, Revision, Final):', 'Final'); if (!val || !['Idea', 'Draft', 'Revision', 'Final'].includes(val.trim())) return;
+      charDocs.forEach(d => { if (skCharUI.selected.has(d.id)) { d.status = val.trim(); d.updatedAt = Date.now(); } });
+      saveState(); renderSidebar(); renderCharacterStudio(); toast('Status updated');
+    });
+    root.querySelector('#skBlkDel')?.addEventListener('click', () => {
+      if (!confirm(`Delete ${skCharUI.selected.size} selected character(s)?`)) return;
+      state.docs = state.docs.filter(d => !skCharUI.selected.has(d.id));
+      skCharUI.selected.clear(); saveState(); renderSidebar(); renderCharacterStudio(); toast('Deleted');
+    });
+    root.querySelector('#skBlkClr')?.addEventListener('click', () => { skCharUI.selected.clear(); renderCharacterStudio(); });
+  }
+
 })();
 </script>
 
@@ -16088,26 +16950,28 @@ ${imgContentTypes}
     if (!el || (el === activeEl && manager && ui)) return;
     activeEl = el;
     ui?.destroy?.();
-    manager?.destroy?.();
+    manager?.dispose?.();
 
     ui = createGrammarUI({
       editorEl: el,
       onConfigChange: (cfg) => {
         manager?.setConfig?.(cfg);
-        manager?.scheduleCheck(cfg);
+        if (cfg?.enabled) manager?.scheduleCheck?.(cfg);
       },
       onAccepted: () => {
-        const cfg = ui?.getConfig();
+        const cfg = ui?.getConfig?.();
+        const mode = cfg?.autoCheck ? 'paragraph' : 'selection';
         if (typeof manager?.checkNow === 'function') {
-          manager.checkNow(cfg);
-        } else {
-          manager?.scheduleCheck(cfg);
+          manager.checkNow(mode);
+        } else if (cfg?.enabled) {
+          manager?.scheduleCheck?.(cfg);
         }
       }
     });
 
     manager = createGrammarManager({
       editorEl: el,
+      getEditor: getActiveEl,
       onResults: (payload, maybeTarget) => {
         const isObj = payload && !Array.isArray(payload) && typeof payload === 'object';
         const issues = isObj ? (payload.issues || []) : (Array.isArray(payload) ? payload : []);
@@ -16115,8 +16979,8 @@ ${imgContentTypes}
         const normalizedTarget = rawTarget
           ? { ...rawTarget, blockEl: rawTarget.blockEl || rawTarget.block }
           : rawTarget;
-        if (payload?.error) alert('AI error: ' + payload.error); // testing ke baad hata dena
-        ui?.render(issues, normalizedTarget);
+        if (payload?.error) console.warn('[Grammar]', payload.error);
+        ui?.render?.(issues, normalizedTarget);
       },
       onError: (err) => console.warn('[Grammar]', err)
     });
@@ -16134,14 +16998,16 @@ ${imgContentTypes}
   // Visual <-> Write switch hone par automatic re-attach
   [visualEl, writeEl].filter(Boolean).forEach((el) => {
     el.addEventListener('focus', () => mountFor(el));
-    el.addEventListener('compositionstart', () => manager?.setComposing(true));
+    el.addEventListener('compositionstart', () => manager?.setComposing?.(true));
     el.addEventListener('compositionend', () => {
-      manager?.setComposing(false);
-      manager?.scheduleCheck(ui.getConfig());
+      manager?.setComposing?.(false);
+      const cfg = ui?.getConfig?.();
+      if (cfg?.enabled) manager?.scheduleCheck?.(cfg);
     });
     el.addEventListener('input', () => {
       if (el !== activeEl) mountFor(el);
-      manager?.scheduleCheck(ui.getConfig());
+      const cfg = ui?.getConfig?.();
+      if (cfg?.enabled) manager?.scheduleCheck?.(cfg);
     });
   });
 
@@ -16149,8 +17015,8 @@ ${imgContentTypes}
   document.addEventListener('selectionchange', () => {
     const el = getActiveEl();
     if (el !== activeEl) mountFor(el);
-    const cfg = ui?.getConfig();
-    if (cfg?.triggerMode === 'selection') manager?.scheduleCheck(cfg);
+    const cfg = ui?.getConfig?.();
+    if (cfg?.enabled && !cfg?.autoCheck) manager?.onSelectionChange?.();
   });
 </script>
 </body></html>
