@@ -24,22 +24,6 @@ function splitSentencesWithOffsets(text) {
   return parts;
 }
 
-function buildLocalFetch(fileMap) {
-  const origFetch = window.fetch.bind(window);
-  return async (input, init) => {
-    const urlStr = typeof input === 'string' ? input : input?.url || '';
-    const baseName = urlStr.split('?')[0].split('/').pop();
-    if (fileMap.has(baseName)) {
-      const nativePath = fileMap.get(baseName);
-      const localUrl = window.Capacitor?.convertFileSrc
-        ? window.Capacitor.convertFileSrc(nativePath)
-        : nativePath;
-      return origFetch(localUrl, init);
-    }
-    return origFetch(input, init);
-  };
-}
-
 export async function initCoedit() {
   if (pipe) return pipe;
   if (!initPromise) {
@@ -61,7 +45,16 @@ export async function initCoedit() {
       env.localModelPath = '/coedit-local/';
       env.useBrowserCache = false;
       env.useWasmCache = true;
-      env.fetch = buildLocalFetch(fileMap);
+      env.useCustomCache = true;
+      env.customCache = {
+        match: async (key) => {
+          const path = fileMap.get(String(key).split('/').pop());
+          if (!path) return undefined;
+          const res = await fetch(window.Capacitor.convertFileSrc(path));
+          return res.ok ? res : undefined;
+        },
+        put: async () => {}
+      };
       if (env.backends?.onnx?.wasm) {
         env.backends.onnx.wasm.numThreads = 1;
       }
