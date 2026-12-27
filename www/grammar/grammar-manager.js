@@ -10,12 +10,16 @@ function getActiveTarget(editorEl, triggerMode) {
       const e = editorEl.selectionEnd;
       if (s === e) return null;
       const text = editorEl.value.slice(s, e);
-      return text.trim() ? { text, offsetBase: s, scope: 'selection', block: null } : null;
+      return text.trim()
+        ? { text, offsetBase: s, scope: 'selection', block: null, blockEl: null }
+        : null;
     }
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || !editorEl.contains(sel.anchorNode)) return null;
     const text = sel.toString();
-    return text.trim() ? { text, offsetBase: 0, scope: 'selection', block: null } : null;
+    return text.trim()
+      ? { text, offsetBase: 0, scope: 'selection', block: null, blockEl: null }
+      : null;
   }
 
   // Active paragraph mode (kabhi poora chapter nahi)
@@ -26,7 +30,9 @@ function getActiveTarget(editorEl, triggerMode) {
     let end = val.indexOf('\n', pos);
     if (end === -1) end = val.length;
     const text = val.slice(start, end);
-    return text.trim() ? { text, offsetBase: start, scope: 'paragraph', block: null } : null;
+    return text.trim()
+      ? { text, offsetBase: start, scope: 'paragraph', block: null, blockEl: null }
+      : null;
   }
 
   const sel = window.getSelection();
@@ -35,12 +41,16 @@ function getActiveTarget(editorEl, triggerMode) {
   const block = node?.closest('p, div, li, h1, h2, h3, h4, blockquote');
   if (block && editorEl.contains(block) && block !== editorEl) {
     const text = block.textContent || '';
-    return text.trim() ? { text, offsetBase: 0, scope: 'paragraph', block } : null;
+    return text.trim()
+      ? { text, offsetBase: 0, scope: 'paragraph', block, blockEl: block }
+      : null;
   }
 
   // Fallback: agar #visualEditor mein seedha bina <p>/<div> ke text likha ho
   const text = editorEl.textContent || '';
-  return text.trim() ? { text, offsetBase: 0, scope: 'paragraph', block: editorEl } : null;
+  return text.trim()
+    ? { text, offsetBase: 0, scope: 'paragraph', block: editorEl, blockEl: editorEl }
+    : null;
 }
 
 export function createGrammarManager(options = {}) {
@@ -55,21 +65,41 @@ export function createGrammarManager(options = {}) {
 
   let timer = null;
   let runId = 0;
-  let listeners = new Set();
+  const listeners = new Set();
 
   function emit(payload) {
     for (const fn of listeners) {
-      try { fn(payload); } catch (_) {}
+      try {
+        fn(payload);
+      } catch (err) {
+        console.warn('[Grammar] listener error:', err);
+      }
     }
     if (typeof options.onResults === 'function') {
-      try { options.onResults(payload); } catch (_) {}
+      try {
+        options.onResults(payload);
+      } catch (err) {
+        console.warn('[Grammar] onResults error:', err);
+      }
     }
   }
 
   async function checkNow(modeOverride) {
     if (state.isComposing) return [];
+
+    if (modeOverride && typeof modeOverride === 'object') {
+      state = { ...state, ...modeOverride };
+      modeOverride = undefined;
+    }
+
     const editorEl = getEditor();
-    const mode = modeOverride || (state.autoCheck ? 'paragraph' : 'selection');
+    const mode =
+      typeof modeOverride === 'string'
+        ? modeOverride
+        : state.triggerMode === 'selection' || !state.autoCheck
+          ? 'selection'
+          : 'paragraph';
+
     const target = getActiveTarget(editorEl, mode);
     if (!target) {
       emit({ issues: [], target: null, engine: state.engine, loading: false });
@@ -86,19 +116,34 @@ export function createGrammarManager(options = {}) {
       return issues;
     } catch (err) {
       if (myRun !== runId) return [];
-      emit({ issues: [], target, engine: state.engine, loading: false, error: err?.message || String(err) });
+      const message = err?.message || String(err);
+      if (typeof options.onError === 'function') {
+        try { options.onError(err); } catch (_) {}
+      }
+      emit({ issues: [], target, engine: state.engine, loading: false, error: message });
       return [];
     }
   }
 
-  function scheduleCheck() {
+  function scheduleCheck(cfgPatch) {
+    if (cfgPatch && typeof cfgPatch === 'object') {
+      state = { ...state, ...cfgPatch };
+    }
     clearTimeout(timer);
     if (!state.autoCheck || state.isComposing) return;
+
+    const mode = state.triggerMode === 'selection' ? 'selection' : 'paragraph';
     if (state.triggerMode === 'instant') {
-      checkNow('paragraph');
+      checkNow(mode);
     } else {
-      timer = setTimeout(() => checkNow('paragraph'), state.delayMs);
+      timer = setTimeout(() => checkNow(mode), state.delayMs);
     }
+  }
+
+  async function dispose() {
+    clearTimeout(timer);
+    listeners.clear();
+    await disposeHarper();
   }
 
   return {
@@ -106,7 +151,7 @@ export function createGrammarManager(options = {}) {
     checkNow,
     scheduleCheck,
     onSelectionChange: () => {
-      if (!state.autoCheck) {
+      if (!state.autoCheck || state.triggerMode === 'selection') {
         clearTimeout(timer);
         timer = setTimeout(() => checkNow('selection'), 250);
       }
@@ -118,10 +163,7 @@ export function createGrammarManager(options = {}) {
       listeners.add(fn);
       return () => listeners.delete(fn);
     },
-    dispose: async () => {
-      clearTimeout(timer);
-      listeners.clear();
-      await disposeHarper();
-    }
+    dispose,
+    destroy: dispose
   };
 }
