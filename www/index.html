@@ -16092,15 +16092,36 @@ ${imgContentTypes}
 
     ui = createGrammarUI({
       editorEl: el,
-      onConfigChange: (cfg) => manager.scheduleCheck(cfg),
-      onAccepted: () => manager.runCheck(ui.getConfig())
+      onConfigChange: (cfg) => {
+        manager?.setConfig?.(cfg);
+        manager?.scheduleCheck(cfg);
+      },
+      onAccepted: () => {
+        const cfg = ui?.getConfig();
+        if (typeof manager?.checkNow === 'function') {
+          manager.checkNow(cfg);
+        } else {
+          manager?.scheduleCheck(cfg);
+        }
+      }
     });
 
     manager = createGrammarManager({
       editorEl: el,
-      onResults: (items, target) => ui.render(items, target),
+      onResults: (payload, maybeTarget) => {
+        const isObj = payload && !Array.isArray(payload) && typeof payload === 'object';
+        const issues = isObj ? (payload.issues || []) : (Array.isArray(payload) ? payload : []);
+        const rawTarget = isObj ? payload.target : maybeTarget;
+        const normalizedTarget = rawTarget
+          ? { ...rawTarget, blockEl: rawTarget.blockEl || rawTarget.block }
+          : rawTarget;
+        ui?.render(issues, normalizedTarget);
+      },
       onError: (err) => console.warn('[Grammar]', err)
     });
+
+    const initialCfg = ui?.getConfig?.();
+    if (initialCfg) manager?.setConfig?.(initialCfg);
   }
 
   mountFor(activeEl);
