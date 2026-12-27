@@ -120,7 +120,9 @@ jobs:
           cp -r node_modules/harper.js/dist/* "$GITHUB_WORKSPACE/www/vendor/harper/"
           rm -f "$GITHUB_WORKSPACE/www/vendor/harper/slimBinary.js" \
                 "$GITHUB_WORKSPACE/www/vendor/harper/slimBinaryInlined.js" \
-                "$GITHUB_WORKSPACE/www/vendor/harper/harper_wasm_slim_bg.wasm"
+                "$GITHUB_WORKSPACE/www/vendor/harper/harper_wasm_slim_bg.wasm" \
+                "$GITHUB_WORKSPACE/www/vendor/harper/harper_wasm_bg.wasm" \
+                "$GITHUB_WORKSPACE/www/vendor/harper/binary.js"
           find "$GITHUB_WORKSPACE/www/vendor/harper" \( -name "*.d.ts" -o -name "*.map" \) -delete
           cd "$GITHUB_WORKSPACE"
           echo "=== Harper.js vendored files ==="
