@@ -16126,6 +16126,10 @@ ${imgContentTypes}
 
   mountFor(activeEl);
 
+  import('./grammar/native-bridge.js').then(({ onAppBackground }) => {
+    onAppBackground(() => manager?.dispose?.());
+  }).catch(() => {});
+
   // Visual <-> Write switch hone par automatic re-attach
   [visualEl, writeEl].filter(Boolean).forEach((el) => {
     el.addEventListener('focus', () => mountFor(el));
