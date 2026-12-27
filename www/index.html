@@ -1010,6 +1010,27 @@
         }
       </style>
 <link rel="stylesheet" href="./grammar/grammar-ui.css">
+<script>
+  (function () {
+    function showErr(label, msg) {
+      var box = document.getElementById('sk-err-box');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'sk-err-box';
+        box.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:999999;background:#2b1111;color:#ffb4b4;border:1px solid #f59e0b;padding:8px 10px;border-radius:8px;font:12px/1.4 monospace;max-height:35vh;overflow:auto;white-space:pre-wrap;';
+        box.onclick = function () { box.remove(); };
+        (document.body || document.documentElement).appendChild(box);
+      }
+      box.textContent += '[' + label + '] ' + msg + '\n\n';
+    }
+    window.addEventListener('error', function (e) {
+      showErr('ERR', (e.message || e) + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : ''));
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      showErr('PROMISE', (e.reason && (e.reason.stack || e.reason.message)) || String(e.reason));
+    });
+  })();
+</script>
 </head>
 <body class="flex flex-col" data-ed-font="serif" data-ed-width="normal" data-home-layout="grid3" data-home-continue="on" data-home-covers="on" data-home-projects="on" data-home-books="on">
 
