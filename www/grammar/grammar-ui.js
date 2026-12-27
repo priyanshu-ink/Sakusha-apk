@@ -65,8 +65,11 @@ function escapeHtml(str = '') {
 }
 
 export function createGrammarUI({ editorEl, onConfigChange, onAccepted }) {
+  let activeEditorEl = editorEl || null;
   const cfg = loadConfig();
   const ignored = new Set();
+  const hasHighlightsApi =
+    typeof CSS !== 'undefined' && Boolean(CSS.highlights) && typeof Highlight !== 'undefined';
   let lastItems = [];
   let lastTarget = null;
 
@@ -184,8 +187,97 @@ export function createGrammarUI({ editorEl, onConfigChange, onAccepted }) {
       <span>Accept / Ignore Buttons</span>
       <input type="checkbox" data-k="showButtons">
     </div>
+    <div style="border-top:1px solid rgba(245,158,11,0.25);margin-top:8px;padding-top:8px;">
+      <div class="sk-g-row" style="margin-bottom:6px;">
+        <span>AI Model (CoEdIT-Small)</span>
+        <span data-ai-status style="font-size:11px;opacity:.85;">Checking...</span>
+      </div>
+      <div data-ai-bar-wrap style="display:none;height:4px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;margin-bottom:6px;">
+        <div data-ai-bar style="height:100%;width:0%;background:#f59e0b;transition:width .2s;"></div>
+      </div>
+      <div class="sk-g-row" style="gap:6px;">
+        <button type="button" data-ai-dl class="sk-g-btn" style="flex:1;background:#f59e0b;color:#111;font-weight:600;">Download (~93 MB)</button>
+        <button type="button" data-ai-del class="sk-g-btn" style="display:none;">Delete</button>
+      </div>
+    </div>
   `;
   document.body.appendChild(panelEl);
+
+  // --- Optional CoEdIT-Small AI Download Controls ---
+  const aiStatusEl = panelEl.querySelector('[data-ai-status]');
+  const aiBarWrap = panelEl.querySelector('[data-ai-bar-wrap]');
+  const aiBar = panelEl.querySelector('[data-ai-bar]');
+  const aiDlBtn = panelEl.querySelector('[data-ai-dl]');
+  const aiDelBtn = panelEl.querySelector('[data-ai-del]');
+  let aiBusy = false;
+
+  async function refreshAiStatus() {
+    try {
+      const { getCoeditStatus } = await import('./coedit-downloader.js');
+      const st = await getCoeditStatus();
+      if (!st.native) {
+        aiStatusEl.textContent = 'APK only';
+        aiDlBtn.disabled = true;
+        aiDlBtn.textContent = 'Download (~93 MB)';
+        aiDelBtn.style.display = 'none';
+        return;
+      }
+      if (st.ready) {
+        const mb = (st.totalBytes / (1024 * 1024)).toFixed(1);
+        aiStatusEl.textContent = `Ready (${mb} MB)`;
+        aiDlBtn.style.display = 'none';
+        aiDelBtn.style.display = 'inline-block';
+        aiBarWrap.style.display = 'none';
+      } else {
+        aiStatusEl.textContent = 'Not installed';
+        aiDlBtn.style.display = 'inline-block';
+        aiDlBtn.disabled = false;
+        aiDlBtn.textContent = 'Download (~93 MB)';
+        aiDelBtn.style.display = 'none';
+      }
+    } catch {
+      aiStatusEl.textContent = 'Unavailable';
+    }
+  }
+
+  aiDlBtn.addEventListener('click', async () => {
+    const mod = await import('./coedit-downloader.js');
+    if (aiBusy) {
+      await mod.cancelCoeditDownload();
+      return;
+    }
+    aiBusy = true;
+    aiDlBtn.textContent = 'Cancel';
+    aiBarWrap.style.display = 'block';
+    aiBar.style.width = '0%';
+    try {
+      await mod.downloadCoeditAll((ev) => {
+        if (ev.status === 'downloading' && ev.total > 0) {
+          const pct = Math.min(100, Math.round((ev.received / ev.total) * 100));
+          aiBar.style.width = `${pct}%`;
+          aiStatusEl.textContent = `File ${ev.index}/${ev.totalFiles} · ${pct}%`;
+        } else if (ev.status === 'skipped' || ev.status === 'done') {
+          aiStatusEl.textContent = `File ${ev.index}/${ev.totalFiles} saved`;
+        } else if (ev.status === 'cancelled') {
+          aiStatusEl.textContent = 'Cancelled';
+        }
+      });
+    } catch (err) {
+      aiStatusEl.textContent = err?.message || 'Error';
+    } finally {
+      aiBusy = false;
+      refreshAiStatus();
+    }
+  });
+
+  aiDelBtn.addEventListener('click', async () => {
+    const { deleteCoeditAll } = await import('./coedit-downloader.js');
+    aiStatusEl.textContent = 'Deleting...';
+    await deleteCoeditAll();
+    refreshAiStatus();
+  });
+
+  refreshAiStatus();
 
   function syncPanel() {
     panelEl.querySelector('[data-k="enabled"]').checked = cfg.enabled;
@@ -199,82 +291,97 @@ export function createGrammarUI({ editorEl, onConfigChange, onAccepted }) {
   }
   syncPanel();
 
-  fabBtn.onclick = () => {
-    panelEl.style.display = panelEl.style.display === 'block' ? 'none' : 'block';
-  };
+  fabBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = panelEl.style.display === 'block';
+    panelEl.style.display = isOpen ? 'none' : 'block';
+    if (!isOpen) refreshAiStatus();
+  });
 
-  panelEl.addEventListener('change', (e) => {
-    const k = e.target.dataset.k;
+  document.addEventListener('click', (e) => {
+    if (panelEl.style.display === 'block' && !panelEl.contains(e.target) && e.target !== fabBtn) {
+      panelEl.style.display = 'none';
+    }
+  });
+
+  panelEl.addEventListener('input', (e) => {
+    const k = e.target?.dataset?.k;
     if (!k) return;
     if (e.target.type === 'checkbox') cfg[k] = e.target.checked;
     else if (k === 'delayMs') cfg[k] = Number(e.target.value);
     else cfg[k] = e.target.value;
-
-    if (k === 'autoCheck' && !cfg.autoCheck) cfg.triggerMode = 'selection';
     saveConfig(cfg);
     syncPanel();
-    render(lastItems, lastTarget);
+    if (!cfg.enabled) {
+      clearHighlights();
+      ghostEl.style.display = 'none';
+      stickyEl.style.display = 'none';
+    } else {
+      render(lastItems, lastTarget);
+    }
     onConfigChange?.(getConfig());
   });
-
-  panelEl.querySelector('[data-k="delayMs"]').addEventListener('input', (e) => {
-    cfg.delayMs = Number(e.target.value);
-    panelEl.querySelector('[data-delay-val]').textContent = (cfg.delayMs / 1000).toFixed(1);
-  });
-
-  // --- Suggestion key & safe apply ---
-  function itemKey(item) {
-    return `${item.start}:${item.end}:${item.original}:${item.replacement || ''}`;
-  }
-
-  function applySuggestion(item) {
-    if (item.action === 'note' || !editorEl) return;
-    const rep = item.action === 'remove'
-      ? ''
-      : item.action === 'insert_after'
-        ? item.original + (item.replacement || '')
-        : (item.replacement ?? '');
-
-    if (editorEl.tagName === 'TEXTAREA') {
-      editorEl.focus();
-      editorEl.setRangeText(rep, item.start, item.end, 'end');
-      editorEl.dispatchEvent(new Event('input', { bubbles: true }));
-    } else if (lastTarget?.blockEl) {
-      const range = createRangeFromOffsets(lastTarget.blockEl, item.start, item.end);
-      if (range) {
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
-        document.execCommand('insertText', false, rep);
-      }
-    }
-    onAccepted?.(item);
-  }
 
   function renderActionsHtml(item, idx) {
     if (!cfg.showButtons) return '';
     return `
       <div class="sk-g-actions">
-        ${item.action !== 'note' ? `<button class="sk-g-btn sk-g-btn-accept" data-accept="${idx}">Accept</button>` : ''}
-        <button class="sk-g-btn" data-ignore="${idx}">Ignore</button>
+        ${item.replacement !== null ? `<button type="button" class="sk-g-btn sk-g-accept" data-accept="${idx}">Accept</button>` : ''}
+        <button type="button" class="sk-g-btn" data-ignore="${idx}">Ignore</button>
       </div>
     `;
   }
 
-  function bindActionClicks(container, items) {
+  function applyReplacement(item, target) {
+    if (item.replacement === null) return;
+    const el = activeEditorEl;
+    if (el && el.tagName === 'TEXTAREA') {
+      const start = (target?.offsetBase || 0) + item.start;
+      const end = (target?.offsetBase || 0) + item.end;
+      const val = el.value;
+      if (item.action === 'insert_after') {
+        el.value = val.slice(0, end) + item.replacement + val.slice(end);
+      } else {
+        el.value = val.slice(0, start) + item.replacement + val.slice(end);
+      }
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+
+    const blockEl = target?.blockEl || target?.block;
+    if (!blockEl) return;
+    const r = createRangeFromOffsets(blockEl, item.start, item.end);
+    if (!r) return;
+    r.deleteContents();
+    if (item.action !== 'remove' && item.replacement) {
+      r.insertNode(document.createTextNode(item.replacement));
+    }
+    blockEl.normalize();
+    el?.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function bindActionClicks(container, visible) {
+    if (!cfg.showButtons) return;
     container.querySelectorAll('[data-accept]').forEach((btn) => {
-      btn.onclick = () => applySuggestion(items[Number(btn.dataset.accept)]);
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const it = visible[Number(btn.dataset.accept)];
+        if (!it) return;
+        applyReplacement(it, lastTarget);
+        onAccepted?.(it, lastTarget);
+      };
     });
     container.querySelectorAll('[data-ignore]').forEach((btn) => {
-      btn.onclick = () => {
-        const it = items[Number(btn.dataset.ignore)];
-        if (it) ignored.add(itemKey(it));
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const it = visible[Number(btn.dataset.ignore)];
+        if (!it) return;
+        ignored.add(`${it.original}::${it.start}::${it.end}`);
         render(lastItems, lastTarget);
       };
     });
   }
 
-  // --- Main Render ---
   function render(items = [], target = null) {
     lastItems = items;
     lastTarget = target;
@@ -286,16 +393,10 @@ export function createGrammarUI({ editorEl, onConfigChange, onAccepted }) {
       return;
     }
 
-    const visible = items.filter((it) => !ignored.has(itemKey(it)));
+    const visible = items.filter((it) => !ignored.has(`${it.original}::${it.start}::${it.end}`));
 
-    // CSS.highlights fallback check
-    const hasHighlightsApi = typeof CSS !== 'undefined' && Boolean(CSS.highlights);
-    const effectiveMode = (cfg.displayMode === 'inline' && !hasHighlightsApi && editorEl?.tagName !== 'TEXTAREA')
-      ? 'sticky'
-      : cfg.displayMode;
-
-    if (effectiveMode === 'sticky') {
-      stickyEl.style.display = visible.length ? 'flex' : 'none';
+    if (cfg.displayMode === 'sticky') {
+      stickyEl.style.display = 'flex';
       stickyBody.innerHTML = visible.length
         ? visible.map((it, i) => `
             <div class="sk-g-item">
@@ -314,10 +415,11 @@ export function createGrammarUI({ editorEl, onConfigChange, onAccepted }) {
     if (!visible.length) return;
 
     let anchorRect = null;
-    if (hasHighlightsApi && target?.blockEl) {
+    const blockEl = target?.blockEl || target?.block;
+    if (hasHighlightsApi && blockEl) {
       const ranges = [];
       for (const it of visible) {
-        const r = createRangeFromOffsets(target.blockEl, it.start, it.end);
+        const r = createRangeFromOffsets(blockEl, it.start, it.end);
         if (r) {
           ranges.push(r);
           if (!anchorRect) anchorRect = r.getBoundingClientRect();
@@ -339,6 +441,7 @@ export function createGrammarUI({ editorEl, onConfigChange, onAccepted }) {
     if (anchorRect && anchorRect.width > 0) {
       ghostEl.style.left = `${Math.max(8, Math.min(window.innerWidth - 260, anchorRect.left))}px`;
       ghostEl.style.top = `${Math.min(window.innerHeight - 90, anchorRect.bottom + 6)}px`;
+      ghostEl.style.bottom = 'auto';
     } else {
       // TEXTAREA ya fallback position
       ghostEl.style.left = '12px';
@@ -359,6 +462,7 @@ export function createGrammarUI({ editorEl, onConfigChange, onAccepted }) {
   return {
     render,
     getConfig,
+    setEditor: (el) => { activeEditorEl = el || null; },
     clear: () => {
       clearHighlights();
       ghostEl.style.display = 'none';
