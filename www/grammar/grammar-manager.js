@@ -3,26 +3,20 @@ import { initHarper, checkWithHarper, disposeHarper } from './engines/harper-eng
 function getActiveTarget(editorEl, triggerMode) {
   if (!editorEl) return null;
 
-  // Selection mode
   if (triggerMode === 'selection') {
     if (editorEl.tagName === 'TEXTAREA') {
       const s = editorEl.selectionStart;
       const e = editorEl.selectionEnd;
       if (s === e) return null;
       const text = editorEl.value.slice(s, e);
-      return text.trim()
-        ? { text, offsetBase: s, scope: 'selection', block: null, blockEl: null }
-        : null;
+      return text.trim() ? { text, offsetBase: s, scope: 'selection', block: null } : null;
     }
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || !editorEl.contains(sel.anchorNode)) return null;
     const text = sel.toString();
-    return text.trim()
-      ? { text, offsetBase: 0, scope: 'selection', block: null, blockEl: null }
-      : null;
+    return text.trim() ? { text, offsetBase: 0, scope: 'selection', block: null } : null;
   }
 
-  // Active paragraph mode (kabhi poora chapter nahi)
   if (editorEl.tagName === 'TEXTAREA') {
     const val = editorEl.value;
     const pos = editorEl.selectionStart ?? val.length;
@@ -30,9 +24,7 @@ function getActiveTarget(editorEl, triggerMode) {
     let end = val.indexOf('\n', pos);
     if (end === -1) end = val.length;
     const text = val.slice(start, end);
-    return text.trim()
-      ? { text, offsetBase: start, scope: 'paragraph', block: null, blockEl: null }
-      : null;
+    return text.trim() ? { text, offsetBase: start, scope: 'paragraph', block: null } : null;
   }
 
   const sel = window.getSelection();
@@ -41,22 +33,67 @@ function getActiveTarget(editorEl, triggerMode) {
   const block = node?.closest('p, div, li, h1, h2, h3, h4, blockquote');
   if (block && editorEl.contains(block) && block !== editorEl) {
     const text = block.textContent || '';
-    return text.trim()
-      ? { text, offsetBase: 0, scope: 'paragraph', block, blockEl: block }
-      : null;
+    return text.trim() ? { text, offsetBase: 0, scope: 'paragraph', block } : null;
   }
 
-  // Fallback: agar #visualEditor mein seedha bina <p>/<div> ke text likha ho
   const text = editorEl.textContent || '';
-  return text.trim()
-    ? { text, offsetBase: 0, scope: 'paragraph', block: editorEl, blockEl: editorEl }
-    : null;
+  return text.trim() ? { text, offsetBase: 0, scope: 'paragraph', block: editorEl } : null;
+}
+
+function addBasicPunctuationChecks(text, existing = []) {
+  const extra = [];
+  const used = (s, e) => existing.some((it) => !(e <= it.start || s >= it.end));
+
+  const reSpace = /([A-Za-z]),([A-Za-z])/g;
+  let m;
+  while ((m = reSpace.exec(text)) !== null) {
+    const start = m.index;
+    const end = m.index + m[0].length;
+    if (!used(start, end)) {
+      extra.push({
+        id: `punct_sp_${start}`,
+        engine: 'basic',
+        start,
+        end,
+        original: m[0],
+        action: 'replace',
+        replacement: `${m[1]}, ${m[2]}`,
+        alternatives: [{ action: 'replace', text: `${m[1]}, ${m[2]}` }],
+        message: 'Comma ke baad space lagao.',
+        kind: 'Punctuation'
+      });
+    }
+  }
+
+  const trimmed = text.trimEnd();
+  if (trimmed.length > 0 && trimmed.split(/\s+/).length >= 4 && !/[.!?:"'”’)]$/.test(trimmed)) {
+    const lastSpace = trimmed.lastIndexOf(' ');
+    const start = lastSpace === -1 ? 0 : lastSpace + 1;
+    const end = trimmed.length;
+    const lastWord = trimmed.slice(start, end);
+    if (!used(start, end)) {
+      extra.push({
+        id: `punct_end_${end}`,
+        engine: 'basic',
+        start,
+        end,
+        original: lastWord,
+        action: 'replace',
+        replacement: `${lastWord}.`,
+        alternatives: [{ action: 'replace', text: `${lastWord}.` }],
+        message: 'Sentence ke end mein full stop missing hai.',
+        kind: 'Punctuation'
+      });
+    }
+  }
+
+  return [...existing, ...extra];
 }
 
 export function createGrammarManager(options = {}) {
   const getEditor = options.getEditor || (() => options.editorEl || null);
   let state = {
-    engine: 'harper',
+    engine: 'harper', // 'harper' | 'coedit'
     autoCheck: true,
     triggerMode: 'delay',
     delayMs: 500,
@@ -69,37 +106,17 @@ export function createGrammarManager(options = {}) {
 
   function emit(payload) {
     for (const fn of listeners) {
-      try {
-        fn(payload);
-      } catch (err) {
-        console.warn('[Grammar] listener error:', err);
-      }
+      try { fn(payload); } catch (_) {}
     }
     if (typeof options.onResults === 'function') {
-      try {
-        options.onResults(payload);
-      } catch (err) {
-        console.warn('[Grammar] onResults error:', err);
-      }
+      try { options.onResults(payload); } catch (_) {}
     }
   }
 
   async function checkNow(modeOverride) {
     if (state.isComposing) return [];
-
-    if (modeOverride && typeof modeOverride === 'object') {
-      state = { ...state, ...modeOverride };
-      modeOverride = undefined;
-    }
-
     const editorEl = getEditor();
-    const mode =
-      typeof modeOverride === 'string'
-        ? modeOverride
-        : state.triggerMode === 'selection' || !state.autoCheck
-          ? 'selection'
-          : 'paragraph';
-
+    const mode = modeOverride || (state.autoCheck ? 'paragraph' : 'selection');
     const target = getActiveTarget(editorEl, mode);
     if (!target) {
       emit({ issues: [], target: null, engine: state.engine, loading: false });
@@ -110,40 +127,34 @@ export function createGrammarManager(options = {}) {
     emit({ issues: [], target, engine: state.engine, loading: true });
 
     try {
-      const issues = await checkWithHarper(target.text);
-      if (myRun !== runId) return []; // purana slow result drop
+      let issues = [];
+      if (state.engine === 'coedit') {
+        const { checkWithCoedit } = await import('./engines/coedit-engine.js');
+        issues = await checkWithCoedit(target.text);
+      } else {
+        const raw = await checkWithHarper(target.text);
+        issues = addBasicPunctuationChecks(target.text, raw);
+      }
+      if (myRun !== runId) return [];
       emit({ issues, target, engine: state.engine, loading: false });
       return issues;
     } catch (err) {
       if (myRun !== runId) return [];
-      const message = err?.message || String(err);
-      if (typeof options.onError === 'function') {
-        try { options.onError(err); } catch (_) {}
-      }
-      emit({ issues: [], target, engine: state.engine, loading: false, error: message });
+      emit({ issues: [], target, engine: state.engine, loading: false, error: err?.message || String(err) });
       return [];
     }
   }
 
-  function scheduleCheck(cfgPatch) {
-    if (cfgPatch && typeof cfgPatch === 'object') {
-      state = { ...state, ...cfgPatch };
-    }
+  function scheduleCheck() {
     clearTimeout(timer);
     if (!state.autoCheck || state.isComposing) return;
-
-    const mode = state.triggerMode === 'selection' ? 'selection' : 'paragraph';
-    if (state.triggerMode === 'instant') {
-      checkNow(mode);
+    if (state.triggerMode === 'instant' && state.engine === 'harper') {
+      checkNow('paragraph');
     } else {
-      timer = setTimeout(() => checkNow(mode), state.delayMs);
+      // Local AI par hamesha minimum 600ms delay taaki CPU freeze na ho
+      const wait = state.engine === 'coedit' ? Math.max(600, state.delayMs) : state.delayMs;
+      timer = setTimeout(() => checkNow('paragraph'), wait);
     }
-  }
-
-  async function dispose() {
-    clearTimeout(timer);
-    listeners.clear();
-    await disposeHarper();
   }
 
   return {
@@ -151,9 +162,9 @@ export function createGrammarManager(options = {}) {
     checkNow,
     scheduleCheck,
     onSelectionChange: () => {
-      if (!state.autoCheck || state.triggerMode === 'selection') {
+      if (!state.autoCheck) {
         clearTimeout(timer);
-        timer = setTimeout(() => checkNow('selection'), 250);
+        timer = setTimeout(() => checkNow('selection'), 300);
       }
     },
     setComposing: (val) => { state.isComposing = Boolean(val); },
@@ -163,7 +174,14 @@ export function createGrammarManager(options = {}) {
       listeners.add(fn);
       return () => listeners.delete(fn);
     },
-    dispose,
-    destroy: dispose
+    dispose: async () => {
+      clearTimeout(timer);
+      listeners.clear();
+      await disposeHarper();
+      try {
+        const { disposeCoedit } = await import('./engines/coedit-engine.js');
+        await disposeCoedit();
+      } catch (_) {}
+    }
   };
 }
