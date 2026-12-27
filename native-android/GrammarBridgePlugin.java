@@ -1,6 +1,5 @@
-package __PKG__;
+package com.priyanshuraj.sakusha;
 
-import android.content.Context;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
