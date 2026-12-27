@@ -1,6 +1,7 @@
 const CFG_KEY = 'sk_grammar_cfg_v1';
 const DEFAULT_CFG = {
   enabled: true,
+  engine: 'harper',       // 'harper' | 'coedit'
   autoCheck: true,
   triggerMode: 'delay',   // 'instant' | 'delay' | 'selection'
   delayMs: 500,           // 100 - 5000
@@ -193,6 +194,13 @@ export function createGrammarUI({ editorEl, onConfigChange, onAccepted }) {
       <input type="checkbox" data-k="enabled">
     </div>
     <div class="sk-g-row">
+      <span>Engine</span>
+      <select data-k="engine">
+        <option value="harper">Harper (Fast)</option>
+        <option value="coedit">CoEdIT-Small (AI)</option>
+      </select>
+    </div>
+    <div class="sk-g-row">
       <span>Auto Check</span>
       <input type="checkbox" data-k="autoCheck">
     </div>
@@ -317,6 +325,7 @@ export function createGrammarUI({ editorEl, onConfigChange, onAccepted }) {
 
   function syncPanel() {
     panelEl.querySelector('[data-k="enabled"]').checked = cfg.enabled;
+    panelEl.querySelector('[data-k="engine"]').value = cfg.engine;
     panelEl.querySelector('[data-k="autoCheck"]').checked = cfg.autoCheck;
     panelEl.querySelector('[data-k="triggerMode"]').value = cfg.triggerMode;
     panelEl.querySelector('[data-k="delayMs"]').value = cfg.delayMs;
