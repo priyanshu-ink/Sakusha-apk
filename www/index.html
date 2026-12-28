@@ -1388,7 +1388,7 @@
     <main class="flex-1 min-w-0 flex flex-col h-full overflow-hidden" style="background: var(--bg);">
 
       <!-- VIEW 0: CLEAN HOME (Parent Project Books Only) -->
-      <section id="viewHome" class="flex-1 flex-col min-h-0 overflow-y-auto px-4 sm:px-10 lg:px-14 py-6 sm:py-12 pb-12 hidden">
+      <section id="viewHome" class="flex-1 flex-col min-h-0 overflow-y-auto px-4 sm:px-10 lg:px-14 py-6 sm:py-12 pb-12 flex">
         <div class="w-full max-w-5xl mx-auto">
           <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
             <div>
@@ -1640,8 +1640,8 @@
       </section>
 
       <!-- VIEW 1: EDITOR (Reedsy + Notion Blocks + Obsidian WikiLinks) -->
-      <section id="viewEditor" class="flex-1 flex-col min-h-0 relative flex">
-        <div class="w-full shrink-0 h-[2px] overflow-hidden" style="background: transparent;"><div id="readingProgressBar" style="width: 99.9%;"></div></div>
+      <section id="viewEditor" class="flex-1 flex-col min-h-0 relative hidden">
+        <div class="w-full shrink-0 h-[2px] overflow-hidden" style="background: transparent;"><div id="readingProgressBar" style="width: 0%;"></div></div>
         <!-- Rich Text Editor & Formatting Toolbar -->
         <div id="editorToolbar" class="shrink-0 border-b px-2.5 py-1.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar" style="border-color: var(--border); background: var(--bg-elev);">
           <!-- Single clean scrollable row on mobile, roomy wrap on desktop -->
@@ -1773,33 +1773,7 @@
               <div id="visualEditor" contenteditable="true" class="md-preview prose-font" data-placeholder="Start writing cleanly here — bold, headings, and images look just like your finished book..."><p>Quiet, observant, and stubborn about small inconsistencies. Arin works night shifts inside <span class="wikilink " data-wikilink="The Archive">The Archive</span>, cataloging broken instruments from <span class="wikilink " data-wikilink="Meridian City">Meridian City</span>.</p><h2>Core Tension</h2><p>He believes truth is recorded in ink, while <span class="wikilink " data-wikilink="Mira Solis">Mira Solis</span> insists truth only survives in spoken memory.</p><h2>Arc Checklist</h2><label class="task-item done"><input type="checkbox" data-task-line="6" checked=""><span>Define fatal flaw: hesitates to break rules</span></label><label class="task-item "><input type="checkbox" data-task-line="7"><span>Write private motivation scene for <span class="wikilink missing" data-wikilink="Chapter 2: Salt and Brass">Chapter 2: Salt and Brass</span></span></label></div>
 
               <!-- WikiLink Autocomplete Popup -->
-              <div id="wikiSuggest" class="fixed z-50 w-64 rounded-xl border shadow-2xl overflow-hidden glass hidden" style="border-color: var(--border-strong); left: 12px; right: 12px; width: auto; top: 252.678px;"><button data-pick-wiki="Mira Solis" data-wiki-idx="0" class="w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 transition-colors bg-amber-500/25">
-      <span class="flex items-center gap-2 truncate">
-        <span class="w-2 h-2 rounded-full shrink-0" style="background:#fb7185"></span>
-        <span class="truncate">Mira Solis</span>
-      </span>
-      <span class="text-[10px] shrink-0" style="color:var(--text-muted);">Character</span>
-    </button><button data-pick-wiki="Meridian City" data-wiki-idx="1" class="w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 transition-colors hover:bg-amber-500/15">
-      <span class="flex items-center gap-2 truncate">
-        <span class="w-2 h-2 rounded-full shrink-0" style="background:#a78bfa"></span>
-        <span class="truncate">Meridian City</span>
-      </span>
-      <span class="text-[10px] shrink-0" style="color:var(--text-muted);">World / Lore</span>
-    </button><button data-pick-wiki="The Archive" data-wiki-idx="2" class="w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 transition-colors hover:bg-amber-500/15">
-      <span class="flex items-center gap-2 truncate">
-        <span class="w-2 h-2 rounded-full shrink-0" style="background:#a78bfa"></span>
-        <span class="truncate">The Archive</span>
-      </span>
-      <span class="text-[10px] shrink-0" style="color:var(--text-muted);">World / Lore</span>
-    </button><button data-pick-wiki="Clocktower Accord" data-wiki-idx="3" class="w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 transition-colors hover:bg-amber-500/15">
-      <span class="flex items-center gap-2 truncate">
-        <span class="w-2 h-2 rounded-full shrink-0" style="background:#38bdf8"></span>
-        <span class="truncate">Clocktower Accord</span>
-      </span>
-      <span class="text-[10px] shrink-0" style="color:var(--text-muted);">Research</span>
-    </button></div>
-            </div>
-          </div>
+              <div id="wikiSuggest" class="fixed z-50 w-64 rounded-xl border shadow-2xl overflow-hidden glass hidden" style="border-color: var(--border-strong); background: var(--bg-panel);"></div>
 
           <!-- Read / Rendered Preview Pane -->
           <div id="previewPane" class="hidden flex-1 overflow-y-auto px-5 sm:px-10 lg:px-14 py-8 border-l" style="background: var(--paper); border-color: var(--border);">
@@ -2195,45 +2169,7 @@
         </span>
         <button id="btnCloseRight" class="lg:hidden p-1 rounded hover:bg-white/10"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
       </div>
-      <div class="flex-1 overflow-y-auto p-3 space-y-5" id="inspectorBody"><div class="rounded-xl border p-3" style="background: var(--bg-panel); border-color: var(--border);">
-      <div class="text-[10px] uppercase tracking-wider font-semibold mb-2" style="color: var(--text-muted);">Page Details</div>
-      <div class="space-y-1.5 text-xs">
-        <div class="flex justify-between"><span style="color:var(--text-muted);">Type</span><span class="font-medium flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:#fb7185"></span>Character</span></div>
-        <div class="flex justify-between"><span style="color:var(--text-muted);">Status</span><span class="font-medium" style="color: var(--accent);">Final</span></div>
-        <div class="flex justify-between"><span style="color:var(--text-muted);">Words</span><span class="font-mono">58</span></div>
-        <div class="flex justify-between"><span style="color:var(--text-muted);">Updated</span><span>Just now</span></div>
-      </div>
-    </div><div>
-      <div class="text-[10px] uppercase tracking-wider font-semibold mb-2 flex items-center justify-between" style="color: var(--text-muted);">
-        <span>Backlinks</span>
-        <span class="px-1.5 py-0.5 rounded-full text-[10px]" style="background: var(--accent-soft); color: var(--accent);">0</span>
-      </div><div class="text-xs italic px-2 py-2 rounded-lg border border-dashed" style="border-color: var(--border); color: var(--text-muted);">No other pages link to "Arin Vale" yet.</div></div><div>
-      <div class="text-[10px] uppercase tracking-wider font-semibold mb-2 flex items-center justify-between" style="color: var(--text-muted);">
-        <span>Outgoing Links</span>
-        <span>5</span>
-      </div><div class="flex flex-wrap gap-1.5"><button data-wikilink="[[" class="px-2 py-1 rounded-lg text-[11px] border transition-colors hover:bg-amber-500/20" style="border-color: var(--border-strong); color: var(--text-muted); border-style:dashed;">
-          + [[
-        </button><button data-wikilink="The Archive" class="px-2 py-1 rounded-lg text-[11px] border transition-colors hover:bg-amber-500/20" style="border-color: var(--accent-border); color: var(--accent); ">
-          ↗ The Archive
-        </button><button data-wikilink="Meridian City" class="px-2 py-1 rounded-lg text-[11px] border transition-colors hover:bg-amber-500/20" style="border-color: var(--accent-border); color: var(--accent); ">
-          ↗ Meridian City
-        </button><button data-wikilink="Mira Solis" class="px-2 py-1 rounded-lg text-[11px] border transition-colors hover:bg-amber-500/20" style="border-color: var(--accent-border); color: var(--accent); ">
-          ↗ Mira Solis
-        </button><button data-wikilink="Chapter 2: Salt and Brass" class="px-2 py-1 rounded-lg text-[11px] border transition-colors hover:bg-amber-500/20" style="border-color: var(--border-strong); color: var(--text-muted); border-style:dashed;">
-          + Chapter 2: Salt and Brass
-        </button></div></div><div>
-      <div class="text-[10px] uppercase tracking-wider font-semibold mb-2 flex items-center justify-between" style="color: var(--text-muted);">
-        <span>Unlinked Mentions</span>
-        <span class="px-1.5 py-0.5 rounded-full text-[10px]" style="background: rgba(56,189,248,0.12); color: var(--sky);">0</span>
-      </div><div class="text-xs italic" style="color: var(--text-muted);">No unlinked mentions found.</div></div><div class="pt-3 border-t" style="border-color: var(--border);">
-        <div class="text-[10px] uppercase tracking-wider font-semibold mb-1.5 flex justify-between" style="color: var(--text-muted);">
-          <span>Page Checklists</span>
-          <span style="color: var(--green);">1/2</span>
-        </div>
-        <div class="h-1.5 rounded-full overflow-hidden" style="background: rgba(148,163,184,0.16);">
-          <div class="h-full rounded-full" style="width:50%; background: var(--green);"></div>
-        </div>
-      </div></div>
+      <div class="flex-1 overflow-y-auto p-3 space-y-5" id="inspectorBody"></div>
     </aside>
   </div>
 
@@ -3880,6 +3816,22 @@ Former cartographer from [[Meridian City]].</pre>
   function isNoteLikeType(t) {
     return ['character', 'world', 'note', 'research'].includes(t) || String(t || '').startsWith('cf-');
   }
+  function syncCustomFolderSelect(selId, folderList) {
+    const sel = document.getElementById(selId);
+    if (!sel) return;
+    const prev = sel.value;
+    sel.querySelectorAll('option[data-custom-folder="1"]').forEach(o => o.remove());
+    (Array.isArray(folderList) ? folderList : []).forEach(cf => {
+      const opt = document.createElement('option');
+      opt.value = cf.id;
+      opt.textContent = cf.label || 'Folder';
+      opt.setAttribute('data-custom-folder', '1');
+      sel.appendChild(opt);
+    });
+    if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+      sel.value = prev;
+    }
+  }
   function syncCustomFolderTypes() {
     Object.keys(TYPE_COLORS).forEach(k => { if (k.startsWith('cf-')) delete TYPE_COLORS[k]; });
     Object.keys(TYPE_LABELS).forEach(k => { if (k.startsWith('cf-')) delete TYPE_LABELS[k]; });
@@ -3888,6 +3840,8 @@ Former cartographer from [[Meridian City]].</pre>
       TYPE_COLORS[cf.id] = cf.color || '#94a3b8';
       TYPE_LABELS[cf.id] = cf.label || 'Folder';
     });
+    syncCustomFolderSelect('propType', list);
+    syncCustomFolderSelect('dbFilterType', list);
   }
   const BOOK_FLOW_TYPES = ['frontmatter', 'part', 'chapter', 'backmatter'];
   const STATUS_LIST = ['Idea', 'Draft', 'Revision', 'Final'];
@@ -5465,6 +5419,7 @@ Use the **Image** button in the toolbar above to insert your author photo.
     state.activeDocId = doc.id;
     document.getElementById('docTitle').value = doc.title || '';
     document.getElementById('docEditor').value = doc.content || '';
+    syncCustomFolderTypes();
     document.getElementById('propType').value = doc.type || 'note';
     document.getElementById('propStatus').value = doc.status || 'Draft';
     document.getElementById('propSubtitle').value = doc.subtitle || '';
@@ -8058,7 +8013,13 @@ Use the **Image** button in the toolbar above to insert your author photo.
               return '';
             }
             const al = l.match(/^\[(left|center|right|justify)\]\s*(.*)$/i);
-            const txt = escapeHtml(stripMarkupForPlain(l));
+            const raw = l.replace(/^\[(left|center|right|justify)\]\s*/i, '').replace(/\[\[|\]\]/g, '');
+            const txt = escapeHtml(raw)
+              .replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/gi, '<u>$1</u>')
+              .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+              .replace(/\*(.+?)\*/g, '<em>$1</em>')
+              .replace(/~~(.+?)~~/g, '<del>$1</del>')
+              .replace(/`([^`]+)`/g, '<code>$1</code>');
             return al ? `<p style="text-align:${al[1].toLowerCase()};text-indent:0;">${txt}</p>` : `<p>${txt}</p>`;
           }).join('');
         html += `<div class="book-sheet" style="${sheetStyle}">
@@ -13466,10 +13427,21 @@ ${imgContentTypes}
       document.getElementById('biPreviewCount').textContent = `${sections.length} section${sections.length === 1 ? '' : 's'} · ${words.toLocaleString()} words${firstTitle}`;
     }
 
+    function syncBiDocTypeFolders() {
+      const dest = document.getElementById('biDest')?.value;
+      if (dest !== 'existing') {
+        syncCustomFolderSelect('biDocType', []);
+        return;
+      }
+      const targetId = document.getElementById('biTargetProject')?.value;
+      const targetProj = (store?.projects || []).find(p => p.id === targetId) || state;
+      syncCustomFolderSelect('biDocType', (targetProj && Array.isArray(targetProj.customFolders)) ? targetProj.customFolders : []);
+    }
     function syncBiDestUI() {
       const dest = document.getElementById('biDest').value;
       document.getElementById('biTargetWrap').classList.toggle('hidden', dest !== 'existing');
       document.getElementById('biNewTitle').classList.toggle('hidden', dest === 'existing');
+      syncBiDocTypeFolders();
     }
 
     function openBulkImportModal() {
@@ -13484,6 +13456,7 @@ ${imgContentTypes}
       document.getElementById('bulkImportModal').classList.remove('hidden');
     }
     document.getElementById('biDest').addEventListener('change', syncBiDestUI);
+    document.getElementById('biTargetProject')?.addEventListener('change', syncBiDocTypeFolders);
     document.getElementById('biLoadSample').addEventListener('click', () => {
       document.getElementById('biSplitMode').value = 'headings';
       document.getElementById('biDocType').value = 'character';
@@ -13709,6 +13682,7 @@ ${imgContentTypes}
         store.activeProjectId = targetProj.id;
         state = targetProj;
         state.projectTitle = targetProj.title;
+        syncCustomFolderTypes();
         saveState(true);
         closeBi();
         switchView('editor');
@@ -13857,10 +13831,14 @@ ${imgContentTypes}
         e.preventDefault();
         toggleFocusMode();
       } else if (e.key === 'Escape') {
-        ['cmdModal', 'exportModal', 'newBookModal', 'projExportModal', 'imageModal', 'historyModal', 'driveModal', 'aiModal', 'settingsModal', 'tasksModal', 'helpModal', 'bulkImportModal', 'backupSaveModal', 'projSettingsModal', 'typeDeleteModal', 'findReplaceModal', 'templateModal', 'moveDocModal', 'shareModal', 'sprintModal', 'newBoardModal'].forEach(id => {
+        ['cmdModal', 'exportModal', 'newBookModal', 'projExportModal', 'imageModal', 'historyModal', 'driveModal', 'aiModal', 'settingsModal', 'tasksModal', 'helpModal', 'bulkImportModal', 'backupSaveModal', 'projSettingsModal', 'typeDeleteModal', 'findReplaceModal', 'templateModal', 'moveDocModal', 'shareModal', 'sprintModal', 'newBoardModal', 'skRelModal'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.classList.add('hidden');
         });
+        const secModal = document.getElementById('secDialogModal');
+        if (secModal && !secModal.classList.contains('hidden')) {
+          document.getElementById('secDlgCancel')?.click();
+        }
         closeDialog();
         closeMobileDrawers();
         document.getElementById('wikiSuggest').classList.add('hidden');
@@ -15005,6 +14983,7 @@ ${imgContentTypes}
     boardSelectedId = null;
     boardLinkFromId = null;
     bindBoardEvents();
+    if (typeof renderBoardPicker === 'function') renderBoardPicker();
     updateBoardSelectionUI();
     requestAnimationFrame(() => resizeBoardCanvas());
   }
@@ -16564,8 +16543,9 @@ ${imgContentTypes}
       });
       document.getElementById('skBackCast')?.addEventListener('click', () => { skCharUI.mode = 'gallery'; renderCharacterStudio(); });
       document.getElementById('skOpenMdEditor')?.addEventListener('click', () => { clearTimeout(_skSaveTimer); saveState(); openDoc(doc.id); });
-      document.getElementById('skDelChar')?.addEventListener('click', () => {
-        if (!confirm(`Delete "${doc.title}"?`)) return;
+      document.getElementById('skDelChar')?.addEventListener('click', async () => {
+        const ok = await secConfirm('Delete Character', `Delete "${doc.title}"?`, { okText: 'Delete', danger: true });
+        if (!ok) return;
         state.docs = state.docs.filter(d => d.id !== doc.id);
         saveState(); skCharUI.mode = 'gallery'; renderCharacterStudio(); renderSidebar(); toast('Character deleted');
       });
@@ -16808,23 +16788,27 @@ ${imgContentTypes}
     root.querySelector('#skPgSz')?.addEventListener('change', (e) => { skCharUI.pageSize = Number(e.target.value); skCharUI.page = 1; renderCharacterStudio(); });
     root.querySelector('#skPgPrev')?.addEventListener('click', () => { skCharUI.page--; renderCharacterStudio(); });
     root.querySelector('#skPgNext')?.addEventListener('click', () => { skCharUI.page++; renderCharacterStudio(); });
-    root.querySelector('#skBlkRole')?.addEventListener('click', () => {
-      const val = prompt('Custom role for selected characters:'); if (!val || !val.trim()) return;
+    root.querySelector('#skBlkRole')?.addEventListener('click', async () => {
+      const val = await secPrompt('Bulk Role', 'Custom role for selected characters:', { okText: 'Update' });
+      if (!val || !val.trim()) return;
       charDocs.forEach((d, i) => { if (skCharUI.selected.has(d.id)) { const cp = skGetCharProfile(d, i); cp.role = val.trim(); skSyncProfileToDoc(d, cp); } });
       renderSidebar(); renderCharacterStudio(); toast('Role updated');
     });
-    root.querySelector('#skBlkGrp')?.addEventListener('click', () => {
-      const val = prompt('Group / Faction for selected characters (blank clears):'); if (val === null) return;
+    root.querySelector('#skBlkGrp')?.addEventListener('click', async () => {
+      const val = await secPrompt('Bulk Group', 'Group / Faction for selected characters (blank clears):', { okText: 'Update' });
+      if (val === null) return;
       charDocs.forEach((d, i) => { if (skCharUI.selected.has(d.id)) { const cp = skGetCharProfile(d, i); cp.group = val.trim(); skSyncProfileToDoc(d, cp); } });
       renderSidebar(); renderCharacterStudio(); toast('Group updated');
     });
-    root.querySelector('#skBlkSt')?.addEventListener('click', () => {
-      const val = prompt('Status (Idea, Draft, Revision, Final):', 'Final'); if (!val || !['Idea', 'Draft', 'Revision', 'Final'].includes(val.trim())) return;
+    root.querySelector('#skBlkSt')?.addEventListener('click', async () => {
+      const val = await secPrompt('Bulk Status', 'Status (Idea, Draft, Revision, Final):', { defaultValue: 'Final', okText: 'Update' });
+      if (!val || !['Idea', 'Draft', 'Revision', 'Final'].includes(val.trim())) return;
       charDocs.forEach(d => { if (skCharUI.selected.has(d.id)) { d.status = val.trim(); d.updatedAt = Date.now(); } });
       saveState(); renderSidebar(); renderCharacterStudio(); toast('Status updated');
     });
-    root.querySelector('#skBlkDel')?.addEventListener('click', () => {
-      if (!confirm(`Delete ${skCharUI.selected.size} selected character(s)?`)) return;
+    root.querySelector('#skBlkDel')?.addEventListener('click', async () => {
+      const ok = await secConfirm('Delete Characters', `Delete ${skCharUI.selected.size} selected character(s)?`, { okText: 'Delete', danger: true });
+      if (!ok) return;
       state.docs = state.docs.filter(d => !skCharUI.selected.has(d.id));
       skCharUI.selected.clear(); saveState(); renderSidebar(); renderCharacterStudio(); toast('Deleted');
     });
