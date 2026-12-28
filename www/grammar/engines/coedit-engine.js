@@ -1,113 +1,92 @@
-import { getCoeditStatus } from '../coedit-downloader.js';
+import { listCoeditFiles } from '../coedit-downloader.js';
 
-const TRANSFORMERS_CDN = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
-const PROMPT_PREFIX = 'Fix grammatical errors in this sentence: ';
+const MAX_CACHE = 50;
+const cache = new Map();
 
-let pipe = null;
-let initPromise = null;
+let worker = null;
+let reqId = 0;
+let pending = new Map();
 
-function splitSentencesWithOffsets(text) {
-  const parts = [];
-  const re = /[^.!?\n]+[.!?]*/g;
-  let m;
-  while ((m = re.exec(text)) !== null) {
-    const raw = m[0];
-    const trimmed = raw.trim();
-    if (!trimmed) continue;
-    const lead = raw.indexOf(trimmed);
-    parts.push({
-      text: trimmed,
-      start: m.index + lead,
-      end: m.index + lead + trimmed.length
-    });
+function buildConvertedFileEntries(rawFiles) {
+  const convert = window?.Capacitor?.convertFileSrc
+    ? (p) => window.Capacitor.convertFileSrc(p)
+    : (p) => p;
+
+  const map = new Map();
+  if (rawFiles instanceof Map) {
+    for (const [name, path] of rawFiles.entries()) {
+      map.set(name, convert(path));
+    }
+  } else if (Array.isArray(rawFiles)) {
+    for (const f of rawFiles) {
+      if (f?.name && f?.path) map.set(f.name, convert(f.path));
+    }
   }
-  return parts;
+  return Array.from(map.entries());
 }
 
-export async function initCoedit() {
-  if (pipe) return pipe;
-  if (!initPromise) {
-    initPromise = (async () => {
-      const status = await getCoeditStatus();
-      if (!status.ready) {
-        throw new Error('CoEdIT-Small model downloaded nahi hai.');
-      }
+function getWorker() {
+  if (worker) return worker;
+  worker = new Worker(new URL('./coedit-worker.js', import.meta.url), { type: 'module' });
+  worker.onmessage = (e) => {
+    const { id, ok, result, error } = e.data || {};
+    const entry = pending.get(id);
+    if (!entry) return;
+    pending.delete(id);
+    if (ok) entry.resolve(result);
+    else entry.reject(new Error(error || 'CoEdIT worker error'));
+  };
+  worker.onerror = (err) => {
+    const msg = err?.message || 'Worker crashed';
+    for (const [, entry] of pending) entry.reject(new Error(msg));
+    pending.clear();
+    disposeCoedit();
+  };
+  return worker;
+}
 
-      const fileMap = new Map();
-      for (const f of status.files) {
-        const name = f.path.split('/').pop();
-        fileMap.set(name, f.path);
-      }
+function callWorker(type, payload = {}) {
+  const w = getWorker();
+  const id = ++reqId;
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject });
+    w.postMessage({ id, type, ...payload });
+  });
+}
 
-      const { env, pipeline } = await import(/* @vite-ignore */ TRANSFORMERS_CDN);
-      env.allowRemoteModels = false;
-      env.allowLocalModels = true;
-      env.localModelPath = '/coedit-local/';
-      env.useBrowserCache = false;
-      env.useWasmCache = true;
-      env.useCustomCache = true;
-      env.customCache = {
-        match: async (key) => {
-          const path = fileMap.get(String(key).split('/').pop());
-          if (!path) return undefined;
-          const res = await fetch(window.Capacitor.convertFileSrc(path));
-          return res.ok ? res : undefined;
-        },
-        put: async () => {}
-      };
-      if (env.backends?.onnx?.wasm) {
-        env.backends.onnx.wasm.numThreads = 1;
-      }
-
-      pipe = await pipeline('text2text-generation', 'quietchip-coedit', {
-        dtype: 'q8',
-        device: 'wasm'
-      });
-      return pipe;
-    })().catch((err) => {
-      initPromise = null;
-      throw err;
-    });
+function setCache(key, value) {
+  if (cache.size >= MAX_CACHE) {
+    const oldest = cache.keys().next().value;
+    cache.delete(oldest);
   }
-  return initPromise;
+  cache.set(key, value);
 }
 
 export async function checkWithCoedit(text) {
-  if (!text || !text.trim()) return [];
-  const runner = await initCoedit();
-  const sentences = splitSentencesWithOffsets(text);
-  const results = [];
+  const input = String(text || '').trim();
+  if (!input) return '';
 
-  for (let i = 0; i < sentences.length; i++) {
-    const s = sentences[i];
-    const out = await runner(PROMPT_PREFIX + s.text, {
-      max_new_tokens: Math.min(160, Math.max(32, Math.ceil(s.text.length * 1.3)))
-    });
-    const fixed = (out?.[0]?.generated_text || '').trim();
-    if (fixed && fixed !== s.text) {
-      results.push({
-        id: `coedit_${s.start}_${s.end}_${i}`,
-        engine: 'coedit',
-        start: s.start,
-        end: s.end,
-        original: s.text,
-        action: 'replace',
-        replacement: fixed,
-        alternatives: [{ action: 'replace', text: fixed }],
-        message: 'Tense, punctuation & grammar suggestion',
-        kind: 'Rewrite'
-      });
-    }
+  if (cache.has(input)) return cache.get(input);
+
+  const rawFiles = await listCoeditFiles();
+  const files = buildConvertedFileEntries(rawFiles);
+  if (!files.length) {
+    throw new Error('CoEdIT model files not downloaded yet.');
   }
 
-  return results;
+  const corrected = await callWorker('check', { text: input, files });
+  setCache(input, corrected);
+  return corrected;
 }
 
-export async function disposeCoedit() {
-  const active = pipe;
-  pipe = null;
-  initPromise = null;
-  try {
-    await active?.dispose?.();
-  } catch (_) {}
+export function disposeCoedit() {
+  if (worker) {
+    try { worker.terminate(); } catch {}
+    worker = null;
+  }
+  for (const [, entry] of pending) {
+    entry.reject(new Error('CoEdIT disposed'));
+  }
+  pending.clear();
+  cache.clear();
 }
