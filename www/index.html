@@ -3876,6 +3876,19 @@ Former cartographer from [[Meridian City]].</pre>
     world: 'World / Lore',
     research: 'Research'
   };
+
+  function isNoteLikeType(t) {
+    return ['character', 'world', 'note', 'research'].includes(t) || String(t || '').startsWith('cf-');
+  }
+  function syncCustomFolderTypes() {
+    Object.keys(TYPE_COLORS).forEach(k => { if (k.startsWith('cf-')) delete TYPE_COLORS[k]; });
+    Object.keys(TYPE_LABELS).forEach(k => { if (k.startsWith('cf-')) delete TYPE_LABELS[k]; });
+    const list = (typeof state === 'object' && state && Array.isArray(state.customFolders)) ? state.customFolders : [];
+    list.forEach(cf => {
+      TYPE_COLORS[cf.id] = cf.color || '#94a3b8';
+      TYPE_LABELS[cf.id] = cf.label || 'Folder';
+    });
+  }
   const BOOK_FLOW_TYPES = ['frontmatter', 'part', 'chapter', 'backmatter'];
   const STATUS_LIST = ['Idea', 'Draft', 'Revision', 'Final'];
 
@@ -5074,10 +5087,8 @@ Use the **Image** button in the toolbar above to insert your author photo.
       </div></div></div>`;
     }
 
-    Object.keys(TYPE_COLORS).forEach(k => { if (k.startsWith('cf-')) delete TYPE_COLORS[k]; });
-    Object.keys(TYPE_LABELS).forEach(k => { if (k.startsWith('cf-')) delete TYPE_LABELS[k]; });
+    syncCustomFolderTypes();
     const customFolders = Array.isArray(state.customFolders) ? state.customFolders : [];
-    customFolders.forEach(cf => { TYPE_COLORS[cf.id] = cf.color || '#94a3b8'; TYPE_LABELS[cf.id] = cf.label || 'Folder'; });
     const sections = [
       { key: 'character', label: 'Characters' },
       { key: 'world', label: 'World & Lore' },
@@ -5249,62 +5260,72 @@ Use the **Image** button in the toolbar above to insert your author photo.
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         const k = el.dataset.quickAdd;
-        if (['character', 'world', 'note', 'research'].includes(k) || String(k).startsWith('cf-')) sidebarOpenSections.add(k);
+        if (isNoteLikeType(k)) sidebarOpenSections.add(k);
         createNewDoc(k);
       });
     });
-    tree.querySelector('#btnAddCustomFolder')?.addEventListener('click', (e) => {
+    tree.querySelector('#btnAddCustomFolder')?.addEventListener('click', async (e) => {
       e.stopPropagation();
-      const name = prompt('New folder name (e.g. Magic System, Timeline, Factions, Deleted Scenes):');
+      const name = (typeof secPrompt === 'function')
+        ? await secPrompt('New Custom Folder', 'Folder name (e.g. Magic System, Timeline, Factions):', { placeholder: 'Folder name...', okText: 'Create' })
+        : prompt('New folder name:');
       if (!name || !name.trim()) return;
       const palette = ['#f59e0b', '#fb7185', '#38bdf8', '#a78bfa', '#34d399', '#fb923c', '#f472b6'];
       state.customFolders = Array.isArray(state.customFolders) ? state.customFolders : [];
       const id = 'cf-' + Date.now().toString(36);
       const color = palette[state.customFolders.length % palette.length];
       state.customFolders.push({ id, label: name.trim(), color });
-      TYPE_COLORS[id] = color;
-      TYPE_LABELS[id] = name.trim();
+      syncCustomFolderTypes();
       sidebarOpenSections.add(id);
       saveState();
       renderSidebar();
       toast(`Folder "${name.trim()}" created`);
     });
     tree.querySelectorAll('[data-rename-folder]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+      btn.addEventListener('click', async (e) => {
         e.stopPropagation();
         const fid = btn.dataset.renameFolder;
         const cf = (state.customFolders || []).find(f => f.id === fid);
         if (!cf) return;
-        const next = prompt('Rename folder:', cf.label);
+        const next = (typeof secPrompt === 'function')
+          ? await secPrompt('Rename Folder', 'Enter new folder name:', { defaultValue: cf.label, okText: 'Rename' })
+          : prompt('Rename folder:', cf.label);
         if (!next || !next.trim()) return;
         cf.label = next.trim();
-        TYPE_LABELS[fid] = cf.label;
+        syncCustomFolderTypes();
         saveState();
         renderSidebar();
+        if (typeof renderInspector === 'function') renderInspector();
         toast(`Renamed to "${cf.label}"`);
       });
     });
     tree.querySelectorAll('[data-del-folder]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+      btn.addEventListener('click', async (e) => {
         e.stopPropagation();
         const fid = btn.dataset.delFolder;
         const cf = (state.customFolders || []).find(f => f.id === fid);
         if (!cf) return;
         const inside = state.docs.filter(d => d.type === fid);
         if (inside.length > 0) {
-          const move = confirm(`Folder "${cf.label}" has ${inside.length} page(s).
-
-OK = Keep pages (move to Notes)
-Cancel = Keep folder`);
+          const msg = `Folder "${cf.label}" has ${inside.length} page(s). Move them to Notes and delete this folder?`;
+          const move = (typeof secConfirm === 'function')
+            ? await secConfirm('Delete Folder', msg, { okText: 'Move to Notes & Delete', danger: true })
+            : confirm(msg);
           if (!move) return;
           inside.forEach(d => { d.type = 'note'; });
         } else {
-          if (!confirm(`Delete empty folder "${cf.label}"?`)) return;
+          const ok = (typeof secConfirm === 'function')
+            ? await secConfirm('Delete Folder', `Delete empty folder "${cf.label}"?`, { okText: 'Delete', danger: true })
+            : confirm(`Delete empty folder "${cf.label}"?`);
+          if (!ok) return;
         }
         state.customFolders = (state.customFolders || []).filter(f => f.id !== fid);
         sidebarOpenSections.delete(fid);
+        syncCustomFolderTypes();
         saveState();
         renderSidebar();
+        if (typeof renderInspector === 'function') renderInspector();
+        if (typeof renderBoard === 'function') renderBoard();
         toast(`Removed folder "${cf.label}"`);
       });
     });
@@ -5450,7 +5471,7 @@ Cancel = Keep folder`);
     const partRow = document.getElementById('propPartSceneRow');
     const partSel = document.getElementById('propLinkedPart');
     const sceneInp = document.getElementById('propSceneLabel');
-    const showPartRow = ['character', 'world', 'note', 'research'].includes(doc.type);
+    const showPartRow = isNoteLikeType(doc.type);
     if (partRow) partRow.classList.toggle('hidden', !showPartRow);
     if (partSel && showPartRow) {
       const choices = getPartChapterChoices();
@@ -5781,7 +5802,7 @@ Cancel = Keep folder`);
     </div>`;
 
     // Connected Part/Scene (for Characters/World/Notes/Research) OR Connected Cast & World (for Parts/Chapters)
-    if (['character', 'world', 'note', 'research'].includes(doc.type)) {
+    if (isNoteLikeType(doc.type)) {
       const linkedPart = getLinkedPartDoc(doc);
       const sceneTxt = String(doc.sceneLabel || '').trim();
       if (linkedPart || sceneTxt) {
@@ -5797,7 +5818,7 @@ Cancel = Keep folder`);
         </div>`;
       }
     } else if (doc.type === 'part' || doc.type === 'chapter') {
-      const connectedEntries = (state.docs || []).filter(d => d.linkedPartId === doc.id && ['character', 'world', 'note', 'research'].includes(d.type));
+      const connectedEntries = (state.docs || []).filter(d => d.linkedPartId === doc.id && isNoteLikeType(d.type));
       if (connectedEntries.length > 0) {
         html += `<div class="rounded-xl border p-3" style="background: var(--bg-panel); border-color: var(--border);">
           <div class="text-[10px] uppercase tracking-wider font-semibold mb-2 flex items-center justify-between" style="color: var(--text-muted);">
@@ -6378,6 +6399,7 @@ Cancel = Keep folder`);
     store.activeProjectId = proj.id;
     state = proj;
     state.projectTitle = proj.title;
+    syncCustomFolderTypes();
     activeTagFilter = null;
     sidebarOpenSections = new Set();
     sidebarOpenPartGroups = new Set();
@@ -15578,7 +15600,7 @@ ${imgContentTypes}
 
     // === v6 DATA SAFETY & PRIVACY (Encrypted Backup, PIN Lock, Sanitizer, Wipe) ===
     // In-page Promise Dialogs (no native prompt/confirm/alert)
-    function _openSecDialog({ title, message, inputType = null, placeholder = '', okText = 'OK', danger = false }) {
+    function _openSecDialog({ title, message, inputType = null, placeholder = '', defaultValue = '', okText = 'OK', danger = false }) {
       return new Promise((resolve) => {
         const modal = document.getElementById('secDialogModal');
         const tEl = document.getElementById('secDlgTitle');
@@ -15597,7 +15619,7 @@ ${imgContentTypes}
         if (inputType) {
           iEl.type = inputType;
           iEl.placeholder = placeholder;
-          iEl.value = '';
+          iEl.value = defaultValue || '';
           iEl.classList.remove('hidden');
         } else {
           iEl.classList.add('hidden');
@@ -15618,7 +15640,7 @@ ${imgContentTypes}
         if (inputType) setTimeout(() => iEl.focus(), 40);
       });
     }
-    const secPrompt = (title, message, opts = {}) => _openSecDialog({ title, message, inputType: opts.type || 'text', placeholder: opts.placeholder || '', okText: opts.okText || 'Continue', danger: !!opts.danger });
+    const secPrompt = (title, message, opts = {}) => _openSecDialog({ title, message, inputType: opts.type || 'text', placeholder: opts.placeholder || '', defaultValue: opts.defaultValue || '', okText: opts.okText || 'Continue', danger: !!opts.danger });
     const secConfirm = (title, message, opts = {}) => _openSecDialog({ title, message, inputType: null, okText: opts.okText || 'Confirm', danger: !!opts.danger });
 
     const PIN_LOCK_KEY = 'sakusha_pin_lock_v1';
