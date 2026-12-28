@@ -149,9 +149,11 @@ jobs:
           mkdir -p www/vendor/transformers
           npm --prefix /tmp/tf-vendor install --no-save @huggingface/transformers@3.8.1
           cp /tmp/tf-vendor/node_modules/@huggingface/transformers/dist/transformers.min.js www/vendor/transformers/
-          cp /tmp/tf-vendor/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.mjs www/vendor/transformers/ 2>/dev/null || true
-          cp /tmp/tf-vendor/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.wasm www/vendor/transformers/ 2>/dev/null || true
+          cp /tmp/tf-vendor/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs www/vendor/transformers/
+          cp /tmp/tf-vendor/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm www/vendor/transformers/
           rm -rf /tmp/tf-vendor
+          ls -lh www/vendor/transformers/
+
 
           
       - name: Add & Sync Android platform
