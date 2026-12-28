@@ -1,10 +1,20 @@
-import { getCoeditStatus } from '../coedit-downloader.js';
+import { COEDIT_FILES, getCoeditStatus } from '../coedit-downloader.js';
 
 const TRANSFORMERS_CDN = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 const PROMPT_PREFIX = 'Fix grammatical errors in this sentence: ';
 
 let pipe = null;
 let initPromise = null;
+
+async function resolveFileEntries() {
+  const status = await getCoeditStatus();
+  if (!status?.ready || !Array.isArray(status.files)) {
+    throw new Error('CoEdIT model files not found. Please download the model first.');
+  }
+  return COEDIT_FILES
+    .map((file, index) => [file.name, status.files[index]?.path])
+    .filter(([, path]) => Boolean(path));
+}
 
 function splitSentencesWithOffsets(text) {
   const parts = [];
@@ -28,16 +38,7 @@ export async function initCoedit() {
   if (pipe) return pipe;
   if (!initPromise) {
     initPromise = (async () => {
-      const status = await getCoeditStatus();
-      if (!status.ready) {
-        throw new Error('CoEdIT-Small model downloaded nahi hai.');
-      }
-
-      const fileMap = new Map();
-      for (const f of status.files) {
-        const name = f.path.split('/').pop();
-        fileMap.set(name, f.path);
-      }
+      const fileMap = new Map(await resolveFileEntries());
 
       const { env, pipeline } = await import(/* @vite-ignore */ TRANSFORMERS_CDN);
       env.allowRemoteModels = false;
