@@ -14,6 +14,7 @@ async function ensurePipe(entries) {
   if (pipe) return pipe;
   if (loading) return loading;
 
+  env.allowLocalModels = true;
   env.allowRemoteModels = false;
   env.useBrowserCache = false;
   env.useCustomCache = true;
