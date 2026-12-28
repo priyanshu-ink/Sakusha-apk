@@ -20,45 +20,12 @@ function toWebUrl(path) {
 
 async function resolveFileEntries() {
   const status = await getCoeditStatus();
-  const map = new Map();
-
-  // Handle common getCoeditStatus() shapes
-  const raw = status?.files || status?.fileMap || status?.paths;
-  if (raw instanceof Map) {
-    for (const [name, path] of raw.entries()) {
-      if (name && path) map.set(name, toWebUrl(path));
-    }
-  } else if (Array.isArray(raw)) {
-    for (const item of raw) {
-      if (item?.name && item?.path) {
-        map.set(item.name, toWebUrl(item.path));
-      } else if (item?.name && item?.uri) {
-        map.set(item.name, toWebUrl(item.uri));
-      } else if (typeof item === 'string' && (status?.dir || status?.baseDir)) {
-        const base = String(status.dir || status.baseDir).replace(/\/+$/, '');
-        map.set(item.split('/').pop(), toWebUrl(`${base}/${item.split('/').pop()}`));
-      }
-    }
-  } else if (raw && typeof raw === 'object') {
-    for (const [name, path] of Object.entries(raw)) {
-      if (name && path) map.set(name, toWebUrl(path));
-    }
-  }
-
-  // Fallback: pair COEDIT_FILES names with status base directory
-  if (map.size === 0 && Array.isArray(COEDIT_FILES)) {
-    const base = String(status?.dir || status?.baseDir || status?.folder || '').replace(/\/+$/, '');
-    if (base) {
-      for (const f of COEDIT_FILES) {
-        if (f?.name) map.set(f.name, toWebUrl(`${base}/${f.name}`));
-      }
-    }
-  }
-
-  if (map.size === 0) {
+  if (!status?.ready || !Array.isArray(status.files)) {
     throw new Error('CoEdIT model files not found. Please download the model first.');
   }
-  return Array.from(map.entries());
+  return COEDIT_FILES
+    .map((f, i) => [f.name, toWebUrl(status.files[i]?.path)])
+    .filter(([, url]) => Boolean(url));
 }
 
 function getWorker() {
