@@ -1,4 +1,4 @@
-import { listCoeditFiles } from '../coedit-downloader.js';
+import { getCoeditStatus, COEDIT_FILES } from '../coedit-downloader.js';
 
 const MAX_CACHE = 50;
 const cache = new Map();
@@ -6,21 +6,57 @@ const cache = new Map();
 let worker = null;
 let reqId = 0;
 let pending = new Map();
+let cachedEntries = null;
 
-function buildConvertedFileEntries(rawFiles) {
-  const convert = window?.Capacitor?.convertFileSrc
-    ? (p) => window.Capacitor.convertFileSrc(p)
-    : (p) => p;
+function toWebUrl(path) {
+  if (!path) return '';
+  const s = String(path);
+  if (/^(https?:|capacitor:|file:\/\/\/android_asset)/i.test(s)) return s;
+  if (typeof window !== 'undefined' && window.Capacitor?.convertFileSrc) {
+    return window.Capacitor.convertFileSrc(s);
+  }
+  return s;
+}
 
+async function resolveFileEntries() {
+  const status = await getCoeditStatus();
   const map = new Map();
-  if (rawFiles instanceof Map) {
-    for (const [name, path] of rawFiles.entries()) {
-      map.set(name, convert(path));
+
+  // Handle common getCoeditStatus() shapes
+  const raw = status?.files || status?.fileMap || status?.paths;
+  if (raw instanceof Map) {
+    for (const [name, path] of raw.entries()) {
+      if (name && path) map.set(name, toWebUrl(path));
     }
-  } else if (Array.isArray(rawFiles)) {
-    for (const f of rawFiles) {
-      if (f?.name && f?.path) map.set(f.name, convert(f.path));
+  } else if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (item?.name && item?.path) {
+        map.set(item.name, toWebUrl(item.path));
+      } else if (item?.name && item?.uri) {
+        map.set(item.name, toWebUrl(item.uri));
+      } else if (typeof item === 'string' && (status?.dir || status?.baseDir)) {
+        const base = String(status.dir || status.baseDir).replace(/\/+$/, '');
+        map.set(item.split('/').pop(), toWebUrl(`${base}/${item.split('/').pop()}`));
+      }
     }
+  } else if (raw && typeof raw === 'object') {
+    for (const [name, path] of Object.entries(raw)) {
+      if (name && path) map.set(name, toWebUrl(path));
+    }
+  }
+
+  // Fallback: pair COEDIT_FILES names with status base directory
+  if (map.size === 0 && Array.isArray(COEDIT_FILES)) {
+    const base = String(status?.dir || status?.baseDir || status?.folder || '').replace(/\/+$/, '');
+    if (base) {
+      for (const f of COEDIT_FILES) {
+        if (f?.name) map.set(f.name, toWebUrl(`${base}/${f.name}`));
+      }
+    }
+  }
+
+  if (map.size === 0) {
+    throw new Error('CoEdIT model files not found. Please download the model first.');
   }
   return Array.from(map.entries());
 }
@@ -37,7 +73,7 @@ function getWorker() {
     else entry.reject(new Error(error || 'CoEdIT worker error'));
   };
   worker.onerror = (err) => {
-    const msg = err?.message || 'Worker crashed';
+    const msg = err?.message || 'CoEdIT worker crashed';
     for (const [, entry] of pending) entry.reject(new Error(msg));
     pending.clear();
     disposeCoedit();
@@ -62,21 +98,68 @@ function setCache(key, value) {
   cache.set(key, value);
 }
 
+function splitSentencesWithOffsets(text) {
+  const sentences = [];
+  const re = /[^\n.!?]+(?:[.!?]+|$)/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const raw = m[0];
+    const leadWs = raw.match(/^\s*/)[0].length;
+    const trailWs = raw.match(/\s*$/)[0].length;
+    const start = m.index + leadWs;
+    const end = m.index + raw.length - trailWs;
+    if (end > start) {
+      sentences.push({
+        start,
+        end,
+        text: text.slice(start, end)
+      });
+    }
+  }
+  return sentences;
+}
+
+export async function initCoedit() {
+  cachedEntries = await resolveFileEntries();
+  await callWorker('init', { files: cachedEntries });
+  return true;
+}
+
 export async function checkWithCoedit(text) {
-  const input = String(text || '').trim();
-  if (!input) return '';
+  const input = String(text || '');
+  if (!input.trim()) return [];
 
-  if (cache.has(input)) return cache.get(input);
-
-  const rawFiles = await listCoeditFiles();
-  const files = buildConvertedFileEntries(rawFiles);
-  if (!files.length) {
-    throw new Error('CoEdIT model files not downloaded yet.');
+  if (!cachedEntries) {
+    cachedEntries = await resolveFileEntries();
   }
 
-  const corrected = await callWorker('check', { text: input, files });
-  setCache(input, corrected);
-  return corrected;
+  const sentences = splitSentencesWithOffsets(input);
+  const issues = [];
+
+  for (const s of sentences) {
+    let corrected;
+    if (cache.has(s.text)) {
+      corrected = cache.get(s.text);
+    } else {
+      corrected = await callWorker('check', { text: s.text, files: cachedEntries });
+      corrected = String(corrected ?? s.text).trim();
+      setCache(s.text, corrected);
+    }
+
+    if (corrected && corrected !== s.text) {
+      issues.push({
+        start: s.start,
+        end: s.end,
+        original: s.text,
+        replacement: corrected,
+        alternatives: [corrected],
+        kind: 'grammar',
+        message: 'CoEdIT grammar suggestion'
+      });
+    }
+  }
+
+  return issues;
 }
 
 export function disposeCoedit() {
@@ -88,5 +171,6 @@ export function disposeCoedit() {
     entry.reject(new Error('CoEdIT disposed'));
   }
   pending.clear();
+  cachedEntries = null;
   cache.clear();
 }
