@@ -1774,6 +1774,8 @@
 
               <!-- WikiLink Autocomplete Popup -->
               <div id="wikiSuggest" class="fixed z-50 w-64 rounded-xl border shadow-2xl overflow-hidden glass hidden" style="border-color: var(--border-strong); background: var(--bg-panel);"></div>
+            </div>
+          </div>
 
           <!-- Read / Rendered Preview Pane -->
           <div id="previewPane" class="hidden flex-1 overflow-y-auto px-5 sm:px-10 lg:px-14 py-8 border-l" style="background: var(--paper); border-color: var(--border);">
@@ -1844,7 +1846,7 @@
           </div>
         </div>
         <div class="flex-1 relative overflow-hidden" id="graphContainer" style="background: radial-gradient(circle at 50% 45%, rgba(245,158,11,0.06), transparent 58%), var(--bg);">
-          <canvas id="graphCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing" width="1080" height="1904"></canvas>
+          <canvas id="graphCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing" style="touch-action: none;" width="1080" height="1904"></canvas>
           <!-- Legend -->
           <div class="glass border rounded-xl px-2.5 py-1.5 text-[10px] sm:text-[11px] flex items-center gap-2.5 overflow-x-auto no-scrollbar max-w-[calc(100%-24px)] absolute bottom-3 left-3" style="border-color: var(--border);">
             <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#f59e0b"></i>Chapter</span>
@@ -4168,10 +4170,13 @@ Use the **Image** button in the toolbar above to insert your author photo.
   let dialogCallback = null;
   let saveTimer = null;
   let graphAnimId = null;
+  let graphAlpha = 1;
+  let graphStepFn = null;
   let graphNodes = [];
   let graphEdges = [];
   let selectedGraphNodeId = null;
   let dragNode = null;
+  let graphPanning = false;
   let dragOffset = { x: 0, y: 0 };
 
   // Lightweight IndexedDB store for images (prevents filling 5MB localStorage)
@@ -6942,26 +6947,80 @@ Use the **Image** button in the toolbar above to insert your author photo.
     box.classList.remove('hidden');
   }
 
-  // OBSIDIAN KNOWLEDGE GRAPH (HTML5 Canvas force simulation)
+  // OBSIDIAN KNOWLEDGE GRAPH (HTML5 Canvas unbounded force simulation)
+  function getGraphDpr() {
+    return Math.min(window.devicePixelRatio || 1, 2);
+  }
+
   function stopGraphAnim() {
     if (graphAnimId) {
       cancelAnimationFrame(graphAnimId);
       graphAnimId = null;
     }
+    dragNode = null;
+    graphPanning = false;
+  }
+
+  function resizeGraphCanvas() {
+    const container = document.getElementById('graphContainer');
+    const canvas = document.getElementById('graphCanvas');
+    if (!container || !canvas) return null;
+    const rect = container.getBoundingClientRect();
+    const dpr = getGraphDpr();
+    const W = Math.max(300, Math.round(rect.width));
+    const H = Math.max(300, Math.round(rect.height));
+    const targetW = Math.round(W * dpr);
+    const targetH = Math.round(H * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { canvas, W, H, dpr };
+  }
+
+  function fitGraphView() {
+    const canvas = document.getElementById('graphCanvas');
+    if (!canvas || graphNodes.length === 0) {
+      graphZoom = 1;
+      graphPanX = 0;
+      graphPanY = 0;
+      return;
+    }
+    const dpr = getGraphDpr();
+    const W = canvas.width / dpr;
+    const H = canvas.height / dpr;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const n of graphNodes) {
+      const r = 8 + Math.min(10, n.degree * 2.2) + 28;
+      if (n.x - r < minX) minX = n.x - r;
+      if (n.x + r > maxX) maxX = n.x + r;
+      if (n.y - r < minY) minY = n.y - r;
+      if (n.y + r > maxY) maxY = n.y + r;
+    }
+    const bw = Math.max(120, maxX - minX);
+    const bh = Math.max(120, maxY - minY);
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    graphZoom = Math.max(0.15, Math.min(1.5, Math.min(W / bw, H / bh) * 0.88));
+    graphPanX = (W / 2 - cx) * graphZoom;
+    graphPanY = (H / 2 - cy) * graphZoom;
+    drawGraph();
+  }
+
+  function startGraphLoop(reheatAlpha = 0.5) {
+    graphAlpha = Math.max(graphAlpha, reheatAlpha);
+    if (!graphAnimId && activeView === 'graph' && graphStepFn) {
+      graphAnimId = requestAnimationFrame(graphStepFn);
+    }
   }
 
   function initGraph() {
     stopGraphAnim();
-    const container = document.getElementById('graphContainer');
-    const canvas = document.getElementById('graphCanvas');
-    const rect = container.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    const W = Math.max(300, rect.width);
-    const H = Math.max(300, rect.height);
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const sized = resizeGraphCanvas();
+    if (!sized) return;
+    const { canvas, W, H } = sized;
 
     // Filter docs when Local Graph is enabled (active page + 1-hop neighbors)
     const localOnly = document.getElementById('graphLocalOnly')?.checked;
@@ -6984,19 +7043,20 @@ Use the **Image** button in the toolbar above to insert your author photo.
       }
     }
 
-    // Build nodes
+    // Build nodes (spread proportionally so large graphs start with room to breathe)
     const existing = new Map(graphNodes.map(n => [n.id, n]));
+    const count = Math.max(1, docsForGraph.length);
+    const initRadius = Math.max(Math.min(W, H) * 0.32, count * 14);
     graphNodes = docsForGraph.map((d, i) => {
-      const angle = (i / Math.max(1, docsForGraph.length)) * Math.PI * 2;
-      const radius = Math.min(W, H) * 0.28;
+      const angle = (i / count) * Math.PI * 2;
       const old = existing.get(d.id);
       return {
         id: d.id,
         title: d.title,
         type: d.type,
         words: countWords(d.content),
-        x: old ? old.x : W / 2 + Math.cos(angle) * radius,
-        y: old ? old.y : H / 2 + Math.sin(angle) * radius,
+        x: old && Number.isFinite(old.x) ? old.x : W / 2 + Math.cos(angle) * initRadius,
+        y: old && Number.isFinite(old.y) ? old.y : H / 2 + Math.sin(angle) * initRadius,
         vx: 0,
         vy: 0,
         degree: 0
@@ -7021,80 +7081,114 @@ Use the **Image** button in the toolbar above to insert your author photo.
     }
 
     document.getElementById('graphStats').textContent = `${graphNodes.length} nodes · ${graphEdges.length} links`;
+    graphAlpha = 1;
 
-    function step() {
-      if (activeView !== 'graph') return;
+    graphStepFn = function step() {
+      if (activeView !== 'graph') {
+        graphAnimId = null;
+        return;
+      }
+      const dpr = getGraphDpr();
       const W2 = canvas.width / dpr;
       const H2 = canvas.height / dpr;
+      const alpha = graphAlpha;
+      const nLen = graphNodes.length;
 
-      // Forces
-      for (let i = 0; i < graphNodes.length; i++) {
+      // Forces (unbounded world space — nodes take as much space as needed)
+      for (let i = 0; i < nLen; i++) {
         const a = graphNodes[i];
-        // Center pull
-        a.vx += (W2 / 2 - a.x) * 0.0022;
-        a.vy += (H2 / 2 - a.y) * 0.0022;
-        // Repulsion
-        for (let j = i + 1; j < graphNodes.length; j++) {
+        const ra = 8 + Math.min(10, a.degree * 2.2);
+        // Very gentle gravity keeps orphan clusters reachable without boxing them in
+        a.vx += (W2 / 2 - a.x) * 0.0012 * alpha;
+        a.vy += (H2 / 2 - a.y) * 0.0012 * alpha;
+        for (let j = i + 1; j < nLen; j++) {
           const b = graphNodes[j];
+          const rb = 8 + Math.min(10, b.degree * 2.2);
           let dx = b.x - a.x;
           let dy = b.y - a.y;
-          let dist2 = dx * dx + dy * dy + 0.1;
-          let dist = Math.sqrt(dist2);
-          let rep = 3800 / dist2;
-          let fx = (dx / dist) * rep;
-          let fy = (dy / dist) * rep;
+          let dist2 = dx * dx + dy * dy;
+          // Deterministically separate exactly overlapping nodes
+          if (dist2 < 0.01) {
+            const ang = i * 2.399963 + j * 1.618033;
+            dx = Math.cos(ang) * 0.5;
+            dy = Math.sin(ang) * 0.5;
+            dist2 = dx * dx + dy * dy;
+          }
+          if (dist2 > 129600) continue; // 360px cutoff keeps mobile smooth
+          const dist = Math.sqrt(dist2);
+          const minDist = ra + rb + 36;
+          // Floor dist2 at 30px^2 so close nodes never explode violently
+          let rep = (3200 / Math.max(dist2, 900)) * alpha;
+          if (dist < minDist) {
+            rep += (minDist - dist) * 0.14;
+          }
+          const clampedRep = Math.min(rep, 18);
+          const fx = (dx / dist) * clampedRep;
+          const fy = (dy / dist) * clampedRep;
           a.vx -= fx; a.vy -= fy;
           b.vx += fx; b.vy += fy;
         }
       }
+
       // Spring attraction along edges
       for (const e of graphEdges) {
-        let dx = e.target.x - e.source.x;
-        let dy = e.target.y - e.source.y;
-        let dist = Math.sqrt(dx * dx + dy * dy) || 1;
-        let desired = 128;
-        let force = (dist - desired) * 0.018;
-        let fx = (dx / dist) * force;
-        let fy = (dy / dist) * force;
+        const dx = e.target.x - e.source.x;
+        const dy = e.target.y - e.source.y;
+        const dist = Math.sqrt(dx * dx + dy * dy) || 0.001;
+        const desired = 140;
+        const force = Math.max(-12, Math.min(12, (dist - desired) * 0.025 * alpha));
+        const fx = (dx / dist) * force;
+        const fy = (dy / dist) * force;
         e.source.vx += fx; e.source.vy += fy;
         e.target.vx -= fx; e.target.vy -= fy;
       }
-      // Integrate & check settle energy
+
+      // Integrate with damping & velocity cap — NO wall/box clamping
       let maxSpeed = 0;
       for (const n of graphNodes) {
-        if (dragNode && dragNode.id === n.id) continue;
-        n.vx *= 0.86;
-        n.vy *= 0.86;
-        n.x = Math.max(36, Math.min(W2 - 36, n.x + n.vx));
-        n.y = Math.max(36, Math.min(H2 - 46, n.y + n.vy));
-        const sp = Math.hypot(n.vx, n.vy);
+        if (dragNode && dragNode.id === n.id) {
+          n.vx = 0;
+          n.vy = 0;
+          continue;
+        }
+        n.vx *= 0.80;
+        n.vy *= 0.80;
+        let sp = Math.sqrt(n.vx * n.vx + n.vy * n.vy);
+        if (sp > 14) {
+          const s = 14 / sp;
+          n.vx *= s;
+          n.vy *= s;
+          sp = 14;
+        }
         if (sp > maxSpeed) maxSpeed = sp;
+        n.x += n.vx;
+        n.y += n.vy;
       }
 
+      graphAlpha = dragNode ? Math.max(0.25, graphAlpha) : graphAlpha * 0.975;
       drawGraph();
-      if (maxSpeed > 0.05 || dragNode) {
-        graphAnimId = requestAnimationFrame(step);
+      if ((graphAlpha > 0.02 && maxSpeed > 0.08) || dragNode) {
+        graphAnimId = requestAnimationFrame(graphStepFn);
       } else {
         graphAnimId = null;
       }
-    }
-    graphAnimId = requestAnimationFrame(step);
+    };
+    graphAnimId = requestAnimationFrame(graphStepFn);
   }
 
   function kickGraphAnim() {
-    if (!graphAnimId && activeView === 'graph') initGraph();
+    startGraphLoop(0.35);
   }
 
   let graphZoom = 1;
   let graphPanX = 0;
   let graphPanY = 0;
-  let graphPanning = false;
   let graphPanStart = { x: 0, y: 0 };
 
   function drawGraph() {
     const canvas = document.getElementById('graphCanvas');
     if (!canvas) return;
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = getGraphDpr();
     const W = canvas.width / dpr;
     const H = canvas.height / dpr;
     const ctx = canvas.getContext('2d');
@@ -9965,7 +10059,7 @@ ${imgContentTypes}
     const canvas = document.getElementById('graphCanvas');
     function getPointerPos(e) {
       const r = canvas.getBoundingClientRect();
-      const p = e.touches ? e.touches[0] : e;
+      const p = (e.touches && e.touches.length) ? e.touches[0] : ((e.changedTouches && e.changedTouches.length) ? e.changedTouches[0] : e);
       return { x: p.clientX - r.left, y: p.clientY - r.top };
     }
     function screenToWorld(sx, sy) {
@@ -9981,7 +10075,7 @@ ${imgContentTypes}
       const { x, y } = screenToWorld(sx, sy);
       for (let i = graphNodes.length - 1; i >= 0; i--) {
         const n = graphNodes[i];
-        const rad = (14 + Math.min(10, n.degree * 2.2)) / Math.max(0.5, graphZoom);
+        const rad = (14 + Math.min(10, n.degree * 2.2)) / Math.max(0.15, graphZoom);
         if (Math.hypot(n.x - x, n.y - y) <= rad) return n;
       }
       return null;
@@ -9992,9 +10086,11 @@ ${imgContentTypes}
       if (hit) {
         const w = screenToWorld(x, y);
         dragNode = hit;
+        dragNode.vx = 0;
+        dragNode.vy = 0;
         dragOffset = { x: hit.x - w.x, y: hit.y - w.y };
         showGraphNodeCard(hit);
-        if (!graphAnimId) kickGraphAnim();
+        kickGraphAnim();
       } else {
         graphPanning = true;
         graphPanStart = { x: x - graphPanX, y: y - graphPanY };
@@ -10010,6 +10106,9 @@ ${imgContentTypes}
         const w = screenToWorld(x, y);
         dragNode.x = w.x + dragOffset.x;
         dragNode.y = w.y + dragOffset.y;
+        dragNode.vx = 0;
+        dragNode.vy = 0;
+        drawGraph();
       } else if (graphPanning) {
         graphPanX = x - graphPanStart.x;
         graphPanY = y - graphPanStart.y;
@@ -10020,7 +10119,7 @@ ${imgContentTypes}
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.12 : 0.89;
-      graphZoom = Math.max(0.35, Math.min(3.2, graphZoom * factor));
+      graphZoom = Math.max(0.15, Math.min(4.0, graphZoom * factor));
       drawGraph();
     }, { passive: false });
     let pinchStartDist = 0;
@@ -10040,9 +10139,11 @@ ${imgContentTypes}
       if (hit) {
         const w = screenToWorld(x, y);
         dragNode = hit;
+        dragNode.vx = 0;
+        dragNode.vy = 0;
         dragOffset = { x: hit.x - w.x, y: hit.y - w.y };
         showGraphNodeCard(hit);
-        if (!graphAnimId) kickGraphAnim();
+        kickGraphAnim();
       } else {
         graphPanning = true;
         graphPanStart = { x: x - graphPanX, y: y - graphPanY };
@@ -10057,16 +10158,21 @@ ${imgContentTypes}
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
         const dist = Math.hypot(dx, dy);
-        graphZoom = Math.max(0.35, Math.min(3.2, pinchStartZoom * (dist / pinchStartDist)));
+        graphZoom = Math.max(0.15, Math.min(4.0, pinchStartZoom * (dist / pinchStartDist)));
         drawGraph();
         return;
       }
       const { x, y } = getPointerPos(e);
       if (dragNode) {
+        if (e.cancelable) e.preventDefault();
         const w = screenToWorld(x, y);
         dragNode.x = w.x + dragOffset.x;
         dragNode.y = w.y + dragOffset.y;
+        dragNode.vx = 0;
+        dragNode.vy = 0;
+        drawGraph();
       } else if (graphPanning) {
+        if (e.cancelable) e.preventDefault();
         graphPanX = x - graphPanStart.x;
         graphPanY = y - graphPanStart.y;
         drawGraph();
@@ -10090,19 +10196,16 @@ ${imgContentTypes}
       if (selectedGraphNodeId) openDoc(selectedGraphNodeId);
     });
     document.getElementById('btnGraphZoomIn')?.addEventListener('click', () => {
-      graphZoom = Math.min(3.2, graphZoom * 1.2);
+      graphZoom = Math.min(4.0, graphZoom * 1.2);
       drawGraph();
     });
     document.getElementById('btnGraphZoomOut')?.addEventListener('click', () => {
-      graphZoom = Math.max(0.35, graphZoom / 1.2);
+      graphZoom = Math.max(0.15, graphZoom / 1.2);
       drawGraph();
     });
     document.getElementById('btnGraphReset').addEventListener('click', () => {
-      graphZoom = 1;
-      graphPanX = 0;
-      graphPanY = 0;
-      graphNodes = [];
-      initGraph();
+      if (graphNodes.length > 0) fitGraphView();
+      else initGraph();
     });
     document.getElementById('graphLocalOnly')?.addEventListener('change', () => {
       graphNodes = [];
@@ -13851,7 +13954,7 @@ ${imgContentTypes}
         document.getElementById('rightInspector').classList.remove('open');
         document.getElementById('drawerBackdrop').classList.add('hidden');
       }
-      if (activeView === 'graph') initGraph();
+      if (activeView === 'graph') { resizeGraphCanvas(); drawGraph(); }
       if (activeView === 'board' && typeof resizeBoardCanvas === 'function') resizeBoardCanvas();
       const expMod = document.getElementById('exportModal');
       if (expMod && !expMod.classList.contains('hidden') && exportPreviewMode === 'page') renderBookTypesetPreview();
